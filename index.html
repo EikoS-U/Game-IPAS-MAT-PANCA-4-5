@@ -1,0 +1,1907 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misteri Kampung Bayangan - Game Detektif Edukasi IPAS, Matematika & PPKn</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Poppins & Creepster -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Creepster&display=swap" rel="stylesheet">
+    <!-- KaTeX for Math & Science Notation -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <!-- Tone.js for Synthesized Detective Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                        mystery: ['Creepster', 'cursive', 'sans-serif']
+                    },
+                    colors: {
+                        mysteryDark: '#0f172a',
+                        mysteryPurple: '#3b0764',
+                        mysteryGreen: '#065f46',
+                        mysteryGold: '#d97706'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Kustomisasi animasi kabut & kartu detektif */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.97) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .screen-enter {
+            animation: fadeInScale 0.28s ease-out forwards;
+        }
+        /* Scrollbar halus untuk Buku Bukti & Peta */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4c1d95;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6d28d9;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col justify-between select-none overflow-x-hidden">
+
+    <!-- Header / Navbar -->
+    <header class="bg-slate-900/95 backdrop-blur border-b border-purple-900/50 sticky top-0 z-40 px-4 py-3 shadow-lg">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-3 cursor-pointer group" onclick="playClickSound(); showScreen('mapScreen')">
+                <div class="bg-purple-900/80 group-hover:bg-purple-800 p-2.5 rounded-xl border border-purple-500/40 text-purple-300 shadow-inner transition">
+                    <i class="fa-solid fa-magnifying-glass text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-xl tracking-wide bg-gradient-to-r from-purple-400 via-pink-400 to-amber-300 bg-clip-text text-transparent">Misteri Kampung Bayangan</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-400">Tim Detektif Cilik | IPAS, Matematika & Pendidikan Pancasila (Kelas 4–5 SD)</p>
+                </div>
+            </div>
+
+            <div class="flex items-center flex-wrap gap-2 sm:gap-3">
+                <!-- Stars / Score -->
+                <div class="flex items-center space-x-1.5 bg-slate-800/90 px-3 py-1.5 rounded-full border border-amber-500/30 text-amber-400 text-xs sm:text-sm font-semibold shadow">
+                    <i class="fa-solid fa-star"></i>
+                    <span id="playerStars">0</span> <span class="text-xs text-slate-400 font-normal">Bintang</span>
+                </div>
+                <!-- Evidence Book Button -->
+                <button onclick="playClickSound(); openEvidenceModal()" class="flex items-center space-x-1.5 bg-purple-950 hover:bg-purple-900 px-3 py-1.5 rounded-full border border-purple-500/40 text-purple-200 text-xs sm:text-sm transition shadow">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span class="hidden sm:inline">Buku Bukti</span> (<span id="evidenceCount">0</span>)
+                </button>
+                <!-- Sound Toggle Button -->
+                <button id="soundToggleBtn" onclick="toggleSound()" title="Suara Efek Game" class="bg-slate-800 hover:bg-slate-700 w-8 h-8 sm:w-9 sm:h-9 rounded-full text-amber-300 text-xs border border-slate-700 flex items-center justify-center transition">
+                    <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                </button>
+                <!-- Teacher Mode Button -->
+                <button onclick="playClickSound(); toggleTeacherMode()" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-full text-slate-300 text-xs border border-slate-700 transition">
+                    <i class="fa-solid fa-chalkboard-user mr-1"></i> <span class="hidden md:inline">Mode</span> Guru
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Custom Toast / Message Notification -->
+    <div id="customToast" class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 hidden sm:max-w-sm bg-slate-900/95 backdrop-blur border border-purple-500 text-slate-100 px-4 py-3.5 rounded-2xl shadow-2xl flex items-center space-x-3 transition-all">
+        <i class="fa-solid fa-ghost text-purple-400 text-xl shrink-0"></i>
+        <p id="customToastMsg" class="text-xs sm:text-sm leading-snug"></p>
+    </div>
+
+    <!-- Custom Confirm Modal (Reset Progress) -->
+    <div id="customConfirmModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-red-500/40 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-center screen-enter">
+            <div class="w-12 h-12 rounded-full bg-red-950 text-red-400 flex items-center justify-center text-xl mx-auto border border-red-800">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="font-bold text-lg text-slate-100">Reset Progres Investigasi?</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">Semua bintang, level yang terbuka, dan kartu bukti yang sudah dikumpulkan akan dihapus. Lanjutkan?</p>
+            <div class="flex space-x-3 pt-2">
+                <button onclick="closeConfirmModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 py-2.5 rounded-xl text-xs font-semibold text-slate-300 transition">Batal</button>
+                <button onclick="confirmResetAction()" class="flex-1 bg-red-600 hover:bg-red-500 py-2.5 rounded-xl text-xs font-bold text-white transition">Ya, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 sm:p-6 relative">
+
+        <!-- SCREEN 1: MAP KAMPUNG (MAIN MENU) -->
+        <div id="mapScreen" class="screen space-y-6 screen-enter">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-r from-purple-950/90 via-slate-900 to-slate-950 border border-purple-500/40 rounded-2xl p-5 sm:p-6 shadow-2xl relative overflow-hidden">
+                <div class="absolute -right-4 -bottom-6 opacity-15 text-8xl sm:text-9xl pointer-events-none text-purple-400 animate-float">
+                    <i class="fa-solid fa-ghost"></i>
+                </div>
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div class="space-y-2 max-w-2xl">
+                        <h2 class="text-2xl sm:text-3xl font-bold text-purple-200">Peta Kampung Bayangan</h2>
+                        <p class="text-slate-300 text-xs sm:text-sm sm:text-base leading-relaxed">
+                            Kabut ungu menyelimuti Kampung Bayangan tepat di malam menjelang Festival! Delapan penjaga misterius muncul di berbagai sudut kampung meninggalkan teka-teki ganjil. <strong class="text-amber-300">Mulailah penyelidikanmu dari Stage 1 (Level 1)</strong> dan tuntaskan setiap petunjuk secara berurutan untuk membuka seluruh wilayah hingga Final Misteri!
+                        </p>
+                    </div>
+                    <!-- Progress Pill Box -->
+                    <div class="bg-slate-950/80 border border-purple-500/30 rounded-2xl p-4 shrink-0 min-w-[210px] space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-400 font-medium">Progres Kasus</span>
+                            <span id="mapProgressText" class="text-emerald-400 font-bold">0 / 26</span>
+                        </div>
+                        <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                            <div id="mapProgressBar" class="bg-gradient-to-r from-emerald-500 via-purple-500 to-amber-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <p class="text-[11px] text-slate-400">Kumpulkan 78 Bintang & 26 Bukti</p>
+                    </div>
+                </div>
+                <div class="mt-4 flex flex-wrap gap-2 text-xs">
+                    <span class="bg-emerald-950/90 text-emerald-300 px-3 py-1 rounded-full border border-emerald-700"><i class="fa-solid fa-route mr-1"></i> Alur Bertahap: Stage 1 → Stage 8 → Final Misteri (26 Kasus)</span>
+                    <span class="bg-purple-950/90 text-purple-300 px-3 py-1 rounded-full border border-purple-700"><i class="fa-solid fa-book-bookmark mr-1"></i> IPAS • Matematika • Pendidikan Pancasila (Kelas 4–5)</span>
+                </div>
+            </div>
+
+            <!-- Interactive Village Map Illustration -->
+            <div id="villageMapVisual" class="bg-slate-900/95 border-2 border-purple-500/40 rounded-2xl p-4 sm:p-6 shadow-2xl relative overflow-hidden">
+                <!-- Populated dynamically by JS -->
+            </div>
+
+            <!-- Stage Grid (Injected Dynamically for all 8 Stages) -->
+            <div id="stageGridContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Final Misteri Banner Card (Stage 9) -->
+            <div id="finalStageContainer">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- SCREEN 2: DYNAMIC STAGE HUB (LEVEL SELECT) -->
+        <div id="stageHubScreen" class="screen hidden space-y-6 screen-enter">
+            <div id="stageHubHeader" class="flex items-center justify-between bg-slate-900 border border-purple-500/30 p-4 rounded-2xl shadow-lg">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Stage Story Briefing -->
+            <div id="stageHubBriefing" class="bg-slate-900/90 border border-purple-900/50 rounded-2xl p-5 sm:p-6 shadow-xl relative overflow-hidden">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Level Cards Grid -->
+            <h3 id="stageHubLevelHeading" class="text-base sm:text-lg font-bold text-slate-200 mt-6 flex items-center">
+                <i class="fa-solid fa-footprints text-purple-400 mr-2"></i> Pilih Jejak Penyelidikan (Level)
+            </h3>
+            <div id="stageHubLevels" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- SCREEN 3: GAMEPLAY SCREEN -->
+        <div id="gameplayScreen" class="screen hidden space-y-5 max-w-4xl mx-auto screen-enter">
+            <!-- Top Bar inside gameplay -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-slate-800 px-4 py-3 rounded-2xl shadow">
+                <button id="backToHubBtn" class="bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-slate-300 text-xs font-medium transition">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Daftar Level
+                </button>
+                <div id="levelIndicator" class="text-xs font-semibold text-purple-300 bg-purple-950/80 px-3.5 py-1.5 rounded-full border border-purple-700">
+                    Stage 1 | Level 1
+                </div>
+            </div>
+
+            <!-- Dynamic Challenge Card -->
+            <div id="challengeContainer" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-6">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+
+        <!-- SCREEN 4: LEVEL SUCCESS SCREEN -->
+        <div id="successScreen" class="screen hidden space-y-6 max-w-xl mx-auto text-center py-6 sm:py-8 screen-enter">
+            <div id="successBadgeIcon" class="w-20 h-20 bg-emerald-950 border-2 border-emerald-500 text-emerald-400 rounded-full flex items-center justify-center text-3xl mx-auto shadow-2xl animate-bounce">
+                <i class="fa-solid fa-award"></i>
+            </div>
+            <div class="space-y-2">
+                <h2 id="successTitle" class="text-2xl sm:text-3xl font-bold text-emerald-300">Misteri Terpecahkan!</h2>
+                <p id="successMessage" class="text-slate-300 text-xs sm:text-sm leading-relaxed">Analisis IPAS dan perhitungan Matematika kamu tepat sekali.</p>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 p-5 sm:p-6 rounded-2xl space-y-4 shadow-xl text-left">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                    <span class="text-slate-400 text-xs sm:text-sm">Bintang Diperoleh</span>
+                    <span id="earnedStars" class="text-amber-400 font-bold text-base sm:text-lg"><i class="fa-solid fa-star"></i> +3 Bintang</span>
+                </div>
+                <div class="flex justify-between items-center gap-4">
+                    <span class="text-slate-400 text-xs sm:text-sm shrink-0">Kartu Bukti Baru</span>
+                    <span id="earnedEvidenceName" class="text-purple-300 font-semibold text-xs sm:text-sm text-right">Catatan Misterius</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                <button id="successBackHubBtn" class="flex-1 bg-slate-800 hover:bg-slate-700 py-3 rounded-xl font-semibold text-sm text-slate-200 transition">
+                    Pilih Level Lain
+                </button>
+                <button id="nextLevelBtn" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold py-3 px-4 rounded-xl text-sm shadow-lg transition">
+                    Lanjut Level Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 5: TEACHER MODE DASHBOARD -->
+        <div id="teacherScreen" class="screen hidden space-y-6 max-w-4xl mx-auto screen-enter">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-purple-500/30 p-4 rounded-2xl">
+                <div class="flex items-center space-x-3">
+                    <button onclick="playClickSound(); showScreen('mapScreen')" class="bg-slate-800 hover:bg-slate-700 p-2.5 rounded-xl text-slate-300 transition">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-purple-300">Mode Guru / Pendidik</h2>
+                        <p class="text-xs text-slate-400">Ringkasan kompetensi IPAS, Matematika, & Pendidikan Pancasila Kelas 4–5 SD (26 Kasus).</p>
+                    </div>
+                </div>
+                <button onclick="playClickSound(); openConfirmModal()" class="bg-red-950 hover:bg-red-900 text-red-300 px-3.5 py-2 rounded-xl text-xs font-semibold border border-red-800 transition">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> Reset Progres
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl text-center shadow">
+                    <p class="text-xs text-slate-400 mb-1">Kasus Selesai</p>
+                    <h3 id="statCompletedLevels" class="text-3xl font-bold text-emerald-400">0 / 26</h3>
+                    <p class="text-xs text-slate-500 mt-1">8 Stage + 2 Level Final Misteri</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl text-center shadow">
+                    <p class="text-xs text-slate-400 mb-1">Total Bintang</p>
+                    <h3 id="statTotalStars" class="text-3xl font-bold text-amber-400">0</h3>
+                    <p class="text-xs text-slate-500 mt-1">Maksimal 78 Bintang</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl text-center shadow">
+                    <p class="text-xs text-slate-400 mb-1">Bukti Dikumpulkan</p>
+                    <h3 id="statEvidenceCount" class="text-3xl font-bold text-purple-400">0 / 26</h3>
+                    <p class="text-xs text-slate-500 mt-1">Kartu Fakta Sains, Math & PPKn</p>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 p-5 sm:p-6 rounded-2xl space-y-4 shadow">
+                <h3 class="font-bold text-base sm:text-lg text-slate-200">Peta Kurikulum Kelas 4–5 SD (IPAS, Matematika & Pendidikan Pancasila)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300">
+                    <div class="p-3.5 bg-slate-950 rounded-xl border border-slate-800">
+                        <strong class="text-emerald-400">Stage 1 (Zombie):</strong> IPAS (Tumbuhan & Cahaya), Math (Selisih & Pecahan), PPKn (Tanggung Jawab & Gotong Royong).
+                    </div>
+                    <div class="p-3.5 bg-slate-950 rounded-xl border border-slate-800">
+                        <strong class="text-purple-400">Stage 2 (Pocong):</strong> IPAS (Gerak & Bayangan), Math (Durasi Waktu), PPKn (Disiplin & Aturan Bersama).
+                    </div>
+                    <div class="p-3.5 bg-slate-950 rounded-xl border border-slate-800">
+                        <strong class="text-pink-400">Stage 3 (Sundel Bolong):</strong> IPAS (Sifat Bahan & Cahaya), Math (Luas Persegi Panjang), PPKn (Menjaga Fasilitas Umum).
+                    </div>
+                    <div class="p-3.5 bg-slate-950 rounded-xl border border-slate-800">
+                        <strong class="text-blue-400">Stage 4 (Suster Ngesot):</strong> IPAS (Kesehatan & Suhu), Math (Pengukuran Panjang & Selisih), PPKn (Hak & Kewajiban Hidup Sehat).
+                    </div>
+                    <div class="p-3.5 bg-slate-950 rounded-xl border border-slate-800">
+                        <strong class="text-amber-400">Stage 5 (Jiangshi):</strong> IPAS (Sumber Energi & Konduktor), Math (Operasi Hitung), PPKn (Kewajiban Hemat Energi & Toleransi).
+                    </div>
+                    <div class="p-3.5 bg-slate-950 rounded-xl border border-slate-800">
+                        <strong class="text-cyan-400">Stage 6 (Monster):</strong> IPAS (Habitat & Rantai Makanan), Math (Piktogram & Diagram), PPKn (Musyawarah & Kelestarian Alam).
+                    </div>
+                    <div class="p-3.5 bg-slate-950 rounded-xl border border-slate-800">
+                        <strong class="text-red-400">Stage 7 (Naga):</strong> IPAS (Gejala Alam & Cuaca), Math (Arah Mata Angin & Grafik), PPKn (Sila ke-2 Kemanusiaan & Tolong-menolong).
+                    </div>
+                    <div class="p-3.5 bg-slate-950 rounded-xl border border-slate-800">
+                        <strong class="text-indigo-400">Stage 8 (Drakula):</strong> IPAS (Klasifikasi Fenomena), Math (Pola Bilangan), PPKn (Sila ke-3 Persatuan dalam Keberagaman).
+                    </div>
+                    <div class="p-3.5 bg-amber-950/30 rounded-xl border border-amber-500/40 md:col-span-2">
+                        <strong class="text-amber-300">Stage 9 (Final Misteri – 2 Level Puncak):</strong> Integrasi Penuh IPAS, Matematika, dan Nilai-Nilai Pancasila dalam Kasus Agung Kampung Bayangan.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- EVIDENCE BOOK MODAL -->
+    <div id="evidenceModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-purple-500/50 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden screen-enter">
+            <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-purple-950/40">
+                <div class="flex items-center space-x-2.5">
+                    <i class="fa-solid fa-book-open text-amber-400 text-lg"></i>
+                    <h3 class="font-bold text-base sm:text-lg text-purple-200">Buku Bukti Detektif Cilik</h3>
+                </div>
+                <button onclick="closeEvidenceModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 w-8 h-8 rounded-xl flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="evidenceListContainer" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-grow">
+                <!-- Populated by JS -->
+            </div>
+            <div class="p-4 border-t border-slate-800 bg-slate-950/60 text-right">
+                <button onclick="closeEvidenceModal()" class="bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs px-5 py-2.5 rounded-xl transition">
+                    Tutup Buku Bukti
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900/80 border-t border-slate-800 py-4 px-4 text-center text-xs text-slate-500">
+        Misteri Kampung Bayangan • Media Gamifikasi Edukasi IPAS, Matematika & Pendidikan Pancasila SD Kelas 4–5
+    </footer>
+
+    <!-- JavaScript Game Logic & Full 26 Cases Database -->
+    <script>
+        // --- AUDIO SINTETIS (TONE.JS - TANPA URL EKSTERNAL) ---
+        let soundEnabled = true;
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            const btn = document.getElementById('soundToggleBtn');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                btn.classList.remove('text-slate-500');
+                btn.classList.add('text-amber-300');
+                playClickSound();
+                showToast("Efek suara detektif diaktifkan.");
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark';
+                btn.classList.remove('text-amber-300');
+                btn.classList.add('text-slate-500');
+                showToast("Efek suara dimatikan.");
+            }
+        }
+
+        function playClickSound() {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                const synth = new Tone.Synth({
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.005, decay: 0.08, sustain: 0, release: 0.05 }
+                }).toDestination();
+                synth.volume.value = -14;
+                synth.triggerAttackRelease('C5', '32n');
+            } catch (e) { /* Abaikan jika browser memblokir audio awal */ }
+        }
+
+        function playHintSound() {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -12;
+                const now = Tone.now();
+                synth.triggerAttackRelease('E5', '16n', now);
+                synth.triggerAttackRelease('B5', '16n', now + 0.09);
+            } catch (e) {}
+        }
+
+        function playSuccessSound() {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -10;
+                const now = Tone.now();
+                synth.triggerAttackRelease('C5', '16n', now);
+                synth.triggerAttackRelease('E5', '16n', now + 0.1);
+                synth.triggerAttackRelease('G5', '16n', now + 0.2);
+                synth.triggerAttackRelease('C6', '8n', now + 0.3);
+            } catch (e) {}
+        }
+
+        function playErrorSound() {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                const synth = new Tone.Synth({
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.01, decay: 0.2, sustain: 0, release: 0.1 }
+                }).toDestination();
+                synth.volume.value = -12;
+                const now = Tone.now();
+                synth.triggerAttackRelease('E3', '16n', now);
+                synth.triggerAttackRelease('C3', '8n', now + 0.12);
+            } catch (e) {}
+        }
+
+        // --- PEMETAAN KELAS TAILWIND EKSPLISIT AGAR 100% KONSISTEN ---
+        const THEME_STYLES = {
+            emerald: {
+                cardBorder: 'border-emerald-500/40 hover:border-emerald-400',
+                badge: 'bg-emerald-950 text-emerald-300 border-emerald-800',
+                avatarBorder: 'border-emerald-500/50',
+                titleHover: 'group-hover:text-emerald-300',
+                footerText: 'text-emerald-400',
+                footerBtn: 'bg-emerald-500/20 group-hover:bg-emerald-500 group-hover:text-slate-950',
+                hubLabel: 'text-emerald-400',
+                hubIcon: 'text-emerald-400',
+                hubHeading: 'text-emerald-300',
+                levelCardBorder: 'border-emerald-500/50 hover:border-emerald-400',
+                levelOpenText: 'text-emerald-300',
+                levelBtn: 'bg-emerald-950/60 text-emerald-300 border-emerald-900 hover:bg-emerald-600 hover:text-slate-950'
+            },
+            purple: {
+                cardBorder: 'border-purple-500/40 hover:border-purple-400',
+                badge: 'bg-purple-950 text-purple-300 border-purple-800',
+                avatarBorder: 'border-purple-500/50',
+                titleHover: 'group-hover:text-purple-300',
+                footerText: 'text-purple-400',
+                footerBtn: 'bg-purple-500/20 group-hover:bg-purple-500 group-hover:text-slate-950',
+                hubLabel: 'text-purple-400',
+                hubIcon: 'text-purple-400',
+                hubHeading: 'text-purple-300',
+                levelCardBorder: 'border-purple-500/50 hover:border-purple-400',
+                levelOpenText: 'text-purple-300',
+                levelBtn: 'bg-purple-950/60 text-purple-300 border-purple-900 hover:bg-purple-600 hover:text-slate-950'
+            },
+            pink: {
+                cardBorder: 'border-pink-500/40 hover:border-pink-400',
+                badge: 'bg-pink-950 text-pink-300 border-pink-800',
+                avatarBorder: 'border-pink-500/50',
+                titleHover: 'group-hover:text-pink-300',
+                footerText: 'text-pink-400',
+                footerBtn: 'bg-pink-500/20 group-hover:bg-pink-500 group-hover:text-slate-950',
+                hubLabel: 'text-pink-400',
+                hubIcon: 'text-pink-400',
+                hubHeading: 'text-pink-300',
+                levelCardBorder: 'border-pink-500/50 hover:border-pink-400',
+                levelOpenText: 'text-pink-300',
+                levelBtn: 'bg-pink-950/60 text-pink-300 border-pink-900 hover:bg-pink-600 hover:text-slate-950'
+            },
+            blue: {
+                cardBorder: 'border-blue-500/40 hover:border-blue-400',
+                badge: 'bg-blue-950 text-blue-300 border-blue-800',
+                avatarBorder: 'border-blue-500/50',
+                titleHover: 'group-hover:text-blue-300',
+                footerText: 'text-blue-400',
+                footerBtn: 'bg-blue-500/20 group-hover:bg-blue-500 group-hover:text-slate-950',
+                hubLabel: 'text-blue-400',
+                hubIcon: 'text-blue-400',
+                hubHeading: 'text-blue-300',
+                levelCardBorder: 'border-blue-500/50 hover:border-blue-400',
+                levelOpenText: 'text-blue-300',
+                levelBtn: 'bg-blue-950/60 text-blue-300 border-blue-900 hover:bg-blue-600 hover:text-slate-950'
+            },
+            amber: {
+                cardBorder: 'border-amber-500/40 hover:border-amber-400',
+                badge: 'bg-amber-950 text-amber-300 border-amber-800',
+                avatarBorder: 'border-amber-500/50',
+                titleHover: 'group-hover:text-amber-300',
+                footerText: 'text-amber-400',
+                footerBtn: 'bg-amber-500/20 group-hover:bg-amber-500 group-hover:text-slate-950',
+                hubLabel: 'text-amber-400',
+                hubIcon: 'text-amber-400',
+                hubHeading: 'text-amber-300',
+                levelCardBorder: 'border-amber-500/50 hover:border-amber-400',
+                levelOpenText: 'text-amber-300',
+                levelBtn: 'bg-amber-950/60 text-amber-300 border-amber-900 hover:bg-amber-600 hover:text-slate-950'
+            },
+            cyan: {
+                cardBorder: 'border-cyan-500/40 hover:border-cyan-400',
+                badge: 'bg-cyan-950 text-cyan-300 border-cyan-800',
+                avatarBorder: 'border-cyan-500/50',
+                titleHover: 'group-hover:text-cyan-300',
+                footerText: 'text-cyan-400',
+                footerBtn: 'bg-cyan-500/20 group-hover:bg-cyan-500 group-hover:text-slate-950',
+                hubLabel: 'text-cyan-400',
+                hubIcon: 'text-cyan-400',
+                hubHeading: 'text-cyan-300',
+                levelCardBorder: 'border-cyan-500/50 hover:border-cyan-400',
+                levelOpenText: 'text-cyan-300',
+                levelBtn: 'bg-cyan-950/60 text-cyan-300 border-cyan-900 hover:bg-cyan-600 hover:text-slate-950'
+            },
+            red: {
+                cardBorder: 'border-red-500/40 hover:border-red-400',
+                badge: 'bg-red-950 text-red-300 border-red-800',
+                avatarBorder: 'border-red-500/50',
+                titleHover: 'group-hover:text-red-300',
+                footerText: 'text-red-400',
+                footerBtn: 'bg-red-500/20 group-hover:bg-red-500 group-hover:text-slate-950',
+                hubLabel: 'text-red-400',
+                hubIcon: 'text-red-400',
+                hubHeading: 'text-red-300',
+                levelCardBorder: 'border-red-500/50 hover:border-red-400',
+                levelOpenText: 'text-red-300',
+                levelBtn: 'bg-red-950/60 text-red-300 border-red-900 hover:bg-red-600 hover:text-slate-950'
+            },
+            indigo: {
+                cardBorder: 'border-indigo-500/40 hover:border-indigo-400',
+                badge: 'bg-indigo-950 text-indigo-300 border-indigo-800',
+                avatarBorder: 'border-indigo-500/50',
+                titleHover: 'group-hover:text-indigo-300',
+                footerText: 'text-indigo-400',
+                footerBtn: 'bg-indigo-500/20 group-hover:bg-indigo-500 group-hover:text-slate-950',
+                hubLabel: 'text-indigo-400',
+                hubIcon: 'text-indigo-400',
+                hubHeading: 'text-indigo-300',
+                levelCardBorder: 'border-indigo-500/50 hover:border-indigo-400',
+                levelOpenText: 'text-indigo-300',
+                levelBtn: 'bg-indigo-950/60 text-indigo-300 border-indigo-900 hover:bg-indigo-600 hover:text-slate-950'
+            }
+        };
+
+        // --- SVG ILUSTRASI KARAKTER MISTERI RAMAH ANAK UNTUK SETIAP STAGE ---
+        const CHARACTER_ART = {
+            1: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="20" fill="#064e3b"/><circle cx="60" cy="30" r="22" fill="#10b981" opacity="0.2"/><rect x="35" y="32" width="50" height="54" rx="14" fill="#6ee7b7"/><rect x="32" y="24" width="56" height="14" rx="5" fill="#78350f"/><rect x="42" y="14" width="36" height="12" rx="4" fill="#92400e"/><circle cx="48" cy="52" r="6" fill="#064e3b"/><circle cx="72" cy="52" r="6" fill="#064e3b"/><circle cx="49" cy="51" r="2" fill="#fef08a"/><circle cx="73" cy="51" r="2" fill="#fef08a"/><path d="M46 70 Q60 65 74 70" stroke="#064e3b" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M22 92 Q60 80 98 92 L98 120 L22 120 Z" fill="#047857"/><path d="M84 42 Q96 30 92 18 Q80 24 84 42" fill="#34d399"/></svg>`,
+            2: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="20" fill="#3b0764"/><circle cx="60" cy="55" r="38" fill="#a855f7" opacity="0.18"/><path d="M44 18 Q60 6 76 18 L82 96 Q60 108 38 96 Z" fill="#f8fafc"/><path d="M44 18 Q60 25 76 18" stroke="#cbd5e1" stroke-width="3" fill="none"/><path d="M40 76 Q60 82 80 76" stroke="#cbd5e1" stroke-width="3" fill="none"/><circle cx="60" cy="44" r="15" fill="#e2e8f0"/><circle cx="54" cy="42" r="3" fill="#1e1b4b"/><circle cx="66" cy="42" r="3" fill="#1e1b4b"/><circle cx="60" cy="50" r="3.5" fill="#6366f1"/><circle cx="92" cy="30" r="12" fill="#fef08a" opacity="0.8"/></svg>`,
+            3: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="20" fill="#500724"/><circle cx="60" cy="55" r="36" fill="#ec4899" opacity="0.2"/><path d="M32 45 Q32 18 60 18 Q88 18 88 45 L92 104 L28 104 Z" fill="#0f172a"/><ellipse cx="60" cy="48" rx="18" ry="20" fill="#fce7f3"/><path d="M42 40 Q52 48 60 36 Q68 48 78 40" fill="#0f172a"/><circle cx="53" cy="50" r="2.8" fill="#500724"/><circle cx="67" cy="50" r="2.8" fill="#500724"/><path d="M38 72 L82 72 L88 112 L32 112 Z" fill="#f8fafc"/><circle cx="60" cy="88" r="7" fill="#1e293b"/></svg>`,
+            4: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="20" fill="#172554"/><circle cx="60" cy="55" r="36" fill="#3b82f6" opacity="0.2"/><path d="M36 46 Q36 22 60 22 Q84 22 84 46 L86 95 L34 95 Z" fill="#1e293b"/><rect x="44" y="12" width="32" height="12" rx="3" fill="#f8fafc"/><path d="M60 15 V21 M57 18 H63" stroke="#ef4444" stroke-width="2.5"/><circle cx="60" cy="48" r="17" fill="#dbeafe"/><circle cx="54" cy="47" r="2.8" fill="#1e3a8a"/><circle cx="66" cy="47" r="2.8" fill="#1e3a8a"/><path d="M55 56 Q60 53 65 56" stroke="#1e3a8a" stroke-width="2.2" fill="none"/><path d="M32 76 Q60 68 88 76 L94 112 L26 112 Z" fill="#eff6ff"/></svg>`,
+            5: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="20" fill="#451a03"/><circle cx="60" cy="55" r="38" fill="#f59e0b" opacity="0.2"/><ellipse cx="60" cy="26" rx="36" ry="8" fill="#1e293b"/><rect x="44" y="14" width="32" height="14" rx="4" fill="#0f172a"/><circle cx="60" cy="14" r="4" fill="#ef4444"/><rect x="42" y="32" width="36" height="36" rx="14" fill="#fde68a"/><rect x="55" y="26" width="10" height="24" fill="#fef08a" stroke="#d97706" stroke-width="1.5"/><circle cx="50" cy="50" r="2.8" fill="#451a03"/><circle cx="70" cy="50" r="2.8" fill="#451a03"/><path d="M28 74 L92 74 L96 114 L24 114 Z" fill="#1e3a8a"/><rect x="52" y="74" width="16" height="40" fill="#f59e0b"/></svg>`,
+            6: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="20" fill="#083344"/><circle cx="60" cy="56" r="38" fill="#06b6d4" opacity="0.2"/><path d="M32 68 Q32 26 60 26 Q88 26 88 68 L94 108 L26 108 Z" fill="#0e7490"/><path d="M24 44 L36 38 L34 54 Z M96 44 L84 38 L86 54 Z" fill="#22d3ee"/><circle cx="48" cy="50" r="6" fill="#fef08a"/><circle cx="72" cy="50" r="6" fill="#fef08a"/><circle cx="48" cy="50" r="2.5" fill="#083344"/><circle cx="72" cy="50" r="2.5" fill="#083344"/><path d="M45 68 Q60 76 75 68" stroke="#cffafe" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M18 98 Q38 90 60 98 Q82 106 102 98" stroke="#67e8f9" stroke-width="3" fill="none"/></svg>`,
+            7: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="20" fill="#450a0a"/><circle cx="60" cy="56" r="38" fill="#ef4444" opacity="0.22"/><path d="M36 32 L26 14 L46 24 Z M84 32 L94 14 L74 24 Z" fill="#fbbf24"/><rect x="36" y="28" width="48" height="48" rx="18" fill="#dc2626"/><circle cx="48" cy="48" r="5" fill="#fef08a"/><circle cx="72" cy="48" r="5" fill="#fef08a"/><circle cx="48" cy="48" r="2" fill="#450a0a"/><circle cx="72" cy="48" r="2" fill="#450a0a"/><ellipse cx="60" cy="64" rx="16" ry="10" fill="#f87171"/><circle cx="53" cy="63" r="2" fill="#450a0a"/><circle cx="67" cy="63" r="2" fill="#450a0a"/><path d="M32 82 Q60 74 88 82 L94 114 L26 114 Z" fill="#991b1b"/></svg>`,
+            8: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="20" fill="#1e1b4b"/><circle cx="60" cy="56" r="38" fill="#6366f1" opacity="0.22"/><path d="M22 62 L40 44 L80 44 L98 62 L92 114 L28 114 Z" fill="#312e81"/><path d="M40 38 Q40 18 60 18 Q80 18 80 38 L80 56 Q80 72 60 72 Q40 72 40 56 Z" fill="#e0e7ff"/><path d="M40 34 L52 26 L60 36 L68 26 L80 34 L80 22 Q60 12 40 22 Z" fill="#0f172a"/><circle cx="51" cy="46" r="3" fill="#1e1b4b"/><circle cx="69" cy="46" r="3" fill="#1e1b4b"/><path d="M52 58 Q60 63 68 58" stroke="#1e1b4b" stroke-width="2.5" fill="none"/><path d="M54 59 L56 64 L58 59 M62 59 L64 64 L66 59" fill="#ffffff"/></svg>`,
+            9: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="20" fill="#422006"/><circle cx="60" cy="60" r="44" fill="#f59e0b" opacity="0.22"/><path d="M28 52 L38 28 L52 44 L60 22 L68 44 L82 28 L92 52 Z" fill="#fbbf24" stroke="#fef08a" stroke-width="2"/><rect x="28" y="52" width="64" height="12" rx="4" fill="#d97706"/><circle cx="38" cy="30" r="3" fill="#fef08a"/><circle cx="60" cy="22" r="4" fill="#fef08a"/><circle cx="82" cy="30" r="3" fill="#fef08a"/><path d="M36 74 L84 74 L90 104 L30 104 Z" fill="#7c3aed" stroke="#c4b5fd" stroke-width="2"/><circle cx="60" cy="88" r="7" fill="#fef08a"/></svg>`
+        };
+
+        // --- DATABASE LENGKAP 8 STAGE (24 LEVEL) + 1 STAGE FINAL MISTERI (2 LEVEL PUNCAK) = 26 KASUS ---
+        const STAGES_DATA = {
+            1: {
+                title: "Zombie: Kebun yang Kehilangan Kehidupan",
+                shortTitle: "Zombie: Kebun Layu",
+                location: "Kebun Sekolah & Rumah Kaca",
+                icon: "fa-brain",
+                themeColor: "emerald",
+                summary: "Jejak sepatu berlumpur dan rintihan pelan terdengar dari rumah kaca berkabut. Tanaman layu mendadak dan tugas piket terabaikan!",
+                story: "Tepat tengah malam sebelum Festival Kampung, kabut dingin menyelimuti rumah kaca sekolah. Terdengar langkah kaki diseret dari balik rak pot. Zombie penjaga kebun meninggalkan jejak lumpur basah serta buku catatan penyiraman dan jadwal piket yang berantakan. Selidiki misteri kebun ini dengan ilmu IPAS, Matematika, dan Pendidikan Pancasila!",
+                tags: ["IPAS: Tumbuhan & Cahaya", "Math: Selisih & Pecahan", "PPKn: Tanggung Jawab & Gotong Royong"],
+                levels: {
+                    1: {
+                        grade: "Kelas 4 • IPAS & Math",
+                        title: "Jadwal Penyiraman Berhantu",
+                        mysteryIntro: "Di bawah cahaya bulan redup, kamu menemukan tiga pot tanaman layu di sudut gelap rumah kaca bersama secarik catatan penuh bercak lumpur dari sang Zombie:",
+                        clues: [
+                            "<strong>Pot A:</strong> Menerima $2$ gelas air pada Senin dan $2$ gelas pada Rabu (Selasa terlewat).",
+                            "<strong>Pot B:</strong> Menerima $1$ gelas air pada Senin, dibiarkan kering pada Selasa, dan $1$ gelas pada Rabu.",
+                            "<strong>Pot C:</strong> Menerima $2$ gelas air setiap hari (Senin, Selasa, dan Rabu)."
+                        ],
+                        question: "Berdasarkan catatan misterius tersebut, pot mana yang menerima air paling sedikit selama tiga hari dan berapa selisih jumlah airnya dibanding Pot C?",
+                        options: [
+                            { id: "A", text: "Pot A, karena hanya menerima total 4 gelas air dengan selisih 2 gelas dibanding Pot C." },
+                            { id: "B", text: "Pot B, karena hanya menerima total 2 gelas air dengan selisih 4 gelas dibanding Pot C." },
+                            { id: "C", text: "Pot C, karena hanya menerima total 3 gelas air dengan selisih 3 gelas dibanding Pot A." }
+                        ],
+                        correct: "B",
+                        requireReason: true,
+                        reasonPlaceholder: "Tuliskan alasan singkat berdasarkan bukti catatan air...",
+                        hint: "Bandingkan jumlah seluruh gelas air yang diterima masing-masing pot dari hari Senin hingga Rabu, lalu cari selisihnya dengan Pot C.",
+                        evidenceTitle: "Catatan Lumpur Zombie",
+                        evidenceDesc: "Pot B hanya mendapat 2 gelas air dalam 3 hari (selisih 4 gelas dari Pot C), sehingga tanaman layu karena kekurangan air."
+                    },
+                    2: {
+                        grade: "Kelas 5 • IPAS & Pecahan",
+                        title: "Jejak Tanaman Pucat di Ruang Gelap",
+                        mysteryIntro: "Di sudut paling gelap rumah kaca yang tertutup kain hitam misterius, tanaman tumbuh pucat dan lemah! Catatan pengamatan menunjukkan:",
+                        clues: [
+                            "<strong>Pot Terang:</strong> Tinggi awal $5\\text{ cm}$, tinggi akhir $15\\text{ cm}$ (bertambah $10\\text{ cm}$), daun hijau segar.",
+                            "<strong>Pot Gelap:</strong> Tinggi awal $5\\text{ cm}$, tinggi akhir $18\\text{ cm}$ (bertambah $13\\text{ cm}$), batang pucat dan terkulai.",
+                            "Dari $12$ pot di rak gelap, $\\frac{3}{4}$ bagian di antaranya mengalami gejala pucat (etiolasi)."
+                        ],
+                        question: "Berapa banyak pot yang mengalami gejala pucat di rak gelap, dan mengapa tanaman di tempat gelap tampak pucat?",
+                        options: [
+                            { id: "A", text: "Sebanyak 9 pot, karena kekurangan cahaya matahari untuk berfotosintesis dan membentuk zat hijau daun." },
+                            { id: "B", text: "Sebanyak 6 pot, karena akar tanaman terendam air dingin sehingga batang memanjang dan berubah warna." },
+                            { id: "C", text: "Sebanyak 8 pot, karena udara malam di dalam rumah kaca membuat daun kehilangan cadangan makanan." }
+                        ],
+                        correct: "A",
+                        hint: "Gunakan perkalian pecahan terhadap total 12 pot, lalu ingat peran penting cahaya matahari bagi pembentukan klorofil pada daun.",
+                        evidenceTitle: "Misteri Etiolasi Rumah Kaca",
+                        evidenceDesc: "Sebanyak 9 dari 12 pot mengalami etiolasi karena kekurangan cahaya matahari untuk berfotosintesis."
+                    },
+                    3: {
+                        grade: "Kelas 4–5 • Pendidikan Pancasila",
+                        title: "Misteri Hilangnya Jadwal Piket Kebun",
+                        mysteryIntro: "Zombie penjaga kebun ternyata sedih karena tanaman layu akibat petugas piket saling melempar tugas! Ia menunjukkan papan kesepakatan kelas yang sobek.",
+                        clues: [
+                            "Merawat kebun sekolah adalah <strong>kewajiban bersama</strong> seluruh warga sekolah agar hak menikmati lingkungan asri terpenuhi.",
+                            "Tugas menyiram dan membersihkan rumput akan cepat selesai jika dikerjakan secara <strong>gotong royong</strong> (pengamalan Sila ke-3 Pancasila)."
+                        ],
+                        question: "Sikap warga sekolah manakah yang sesuai dengan nilai Pancasila untuk memulihkan kebun sekolah?",
+                        options: [
+                            { id: "A", text: "Menunggu petugas kebersihan sekolah datang agar siswa dapat fokus belajar di dalam ruang kelas." },
+                            { id: "B", text: "Melaksanakan kewajiban piket dengan penuh tanggung jawab serta bergotong royong merawat tanaman." },
+                            { id: "C", text: "Menuntut hak mendapat lingkungan taman yang indah sebelum melaksanakan jadwal piket harian." }
+                        ],
+                        correct: "B",
+                        hint: "Ingat konsep Pendidikan Pancasila Kelas 4–5: Kewajiban harus dijalankan dengan tanggung jawab sebelum menuntut hak, serta mengutamakan gotong royong.",
+                        evidenceTitle: "Piagam Tanggung Jawab Kebun",
+                        evidenceDesc: "Tanggung jawab menjalankan kewajiban piket dan gotong royong menjaga lingkungan adalah kunci kelestarian kebun."
+                    }
+                }
+            },
+            2: {
+                title: "Pocong: Misteri Lompatan di Menara Jam",
+                shortTitle: "Pocong: Menara Jam",
+                location: "Menara Jam & Lapangan Tua",
+                icon: "fa-clock",
+                themeColor: "purple",
+                summary: "Lonceng menara berdentang ganjil di tengah kabut! Bayangan putih melompat-lompat meninggalkan potongan jadwal dan aturan waktu.",
+                story: "Teng! Teng! Lonceng Menara Jam Kampung berbunyi pada waktu yang kacau balau, membuat warga terbangun kebingungan. Di tangga menara yang berderit, Pocong penjaga waktu melompat pelan sambil menjatuhkan potongan jadwal dan papan tata tertib kampung. Pecahkan teka-teki waktu, bayangan, dan kedisiplinan ini!",
+                tags: ["IPAS: Gerak & Bayangan", "Math: Durasi Waktu", "PPKn: Disiplin & Tata Tertib"],
+                levels: {
+                    1: {
+                        grade: "Kelas 4 • Math & IPAS",
+                        title: "Dentang Lonceng yang Melompat",
+                        mysteryIntro: "Di lantai menara jam yang berdebu, kamu menemukan tiga sobekan kertas jadwal dentang lonceng yang terjatuh saat Pocong melompat melewati jendela:",
+                        clues: [
+                            "<strong>Sobekan 1:</strong> Lonceng pertama berdentang misterius pada pukul $19.15$.",
+                            "<strong>Sobekan 2:</strong> Bayangan putih terlihat melompat di halaman pukul $19.40$.",
+                            "<strong>Sobekan 3:</strong> Lonceng kedua berdentang keras pada pukul $20.00$."
+                        ],
+                        question: "Jika diurutkan dari kejadian paling awal, berapa menit jarak waktu (durasi) antara bunyi lonceng pertama dan bunyi lonceng kedua?",
+                        options: [
+                            { id: "A", text: "Jarak waktu antara dentang lonceng pertama dan lonceng kedua adalah tepat 25 menit." },
+                            { id: "B", text: "Jarak waktu antara dentang lonceng pertama dan lonceng kedua adalah tepat 45 menit." },
+                            { id: "C", text: "Jarak waktu antara dentang lonceng pertama dan lonceng kedua adalah tepat 55 menit." }
+                        ],
+                        correct: "B",
+                        hint: "Perhatikan bahwa $1\\text{ jam}$ sama dengan $60\\text{ menit}$. Hitung selisih menit dari pukul $19.15$ menuju pukul $20.00$.",
+                        evidenceTitle: "Jadwal Dentang Menara Jam",
+                        evidenceDesc: "Urutan kejadian adalah 19.15 → 19.40 → 20.00, dengan durasi antara dentang pertama dan kedua tepat 45 menit."
+                    },
+                    2: {
+                        grade: "Kelas 5 • IPAS & Pengukuran",
+                        title: "Bayangan Panjang di Halaman Menara",
+                        mysteryIntro: "Sore itu, warga panik melihat bayangan Pocong dan tiang bendera di lapangan memanjang seperti raksasa hingga menyentuh dinding menara! Kamu memeriksa catatan panjang bayangan tiang setinggi $2\\text{ meter}$ ($200\\text{ cm}$):",
+                        clues: [
+                            "<strong>Catatan X:</strong> Panjang bayangan $350\\text{ cm}$ mengarah ke Barat.",
+                            "<strong>Catatan Y:</strong> Panjang bayangan $30\\text{ cm}$ tepat di bawah tiang.",
+                            "<strong>Catatan Z:</strong> Panjang bayangan $320\\text{ cm}$ mengarah ke Timur."
+                        ],
+                        question: "Berdasarkan sifat cahaya dan gerak semu matahari, kapan waktu pengamatan untuk Catatan Z (bayangan panjang ke arah Timur)?",
+                        options: [
+                            { id: "A", text: "Pagi hari sekitar pukul 07.30 ketika matahari baru saja terbit di sebelah Timur." },
+                            { id: "B", text: "Tengah hari tepat pukul 12.00 ketika posisi matahari berada tegak lurus di atas tiang." },
+                            { id: "C", text: "Sore hari sekitar pukul 16.30 ketika posisi matahari mulai condong di sebelah Barat." }
+                        ],
+                        correct: "C",
+                        hint: "Bayangan benda selalu terbentuk pada arah yang berlawanan dengan posisi sumber cahaya matahari.",
+                        evidenceTitle: "Pola Bayangan Matahari",
+                        evidenceDesc: "Pada sore hari, matahari di Barat menghasilkan bayangan panjang ke arah Timur, sehingga sosok kecil pun tampak raksasa."
+                    },
+                    3: {
+                        grade: "Kelas 4–5 • Pendidikan Pancasila",
+                        title: "Aturan Jam Malam Kampung Bayangan",
+                        mysteryIntro: "Pocong penjaga menara ternyata membunyikan lonceng karena ada warga yang melanggar kesepakatan tata tertib kampung! Ia menunjuk papan aturan masyarakat:",
+                        clues: [
+                            "Norma dan aturan di masyarakat dibuat bersama untuk menciptakan <strong>ketertiban dan keamanan</strong>.",
+                            "Mematuhi jadwal kegiatan dan datang tepat waktu merupakan wujud sikap <strong>disiplin</strong> dan menghargai hak orang lain."
+                        ],
+                        question: "Mengapa setiap warga wajib mematuhi norma dan aturan waktu yang telah disepakati bersama di kampung?",
+                        options: [
+                            { id: "A", text: "Agar kehidupan masyarakat berjalan tertib, rukun, dan tidak mengganggu hak warga lainnya." },
+                            { id: "B", text: "Agar setiap warga dapat mengatur jadwal kegiatannya sendiri tanpa terikat kesepakatan desa." },
+                            { id: "C", text: "Agar petugas menara jam tidak perlu lagi membunyikan lonceng pengingat di malam hari." }
+                        ],
+                        correct: "A",
+                        hint: "Ingat materi Pendidikan Pancasila tentang Norma dan Aturan: Norma dibuat untuk menjaga ketertiban, keadilan, dan kerukunan hidup bermasyarakat.",
+                        evidenceTitle: "Prasasti Norma & Kedisiplinan",
+                        evidenceDesc: "Kepatuhan terhadap norma dan disiplin waktu menjaga ketertiban serta menghormati hak seluruh warga kampung."
+                    }
+                }
+            },
+            3: {
+                title: "Sundel Bolong: Rahasia Lubang di Dinding Museum",
+                shortTitle: "Sundel Bolong: Museum",
+                location: "Museum Benda Alam & Budaya",
+                icon: "fa-eye",
+                themeColor: "pink",
+                summary: "Sosok berambut panjang berdiri di lorong museum remang. Dinding tampak berlubang hitam menganga dan artefak budaya nyaris rusak!",
+                story: "Lorong Museum Benda Alam & Budaya mendadak sunyi dan dingin. Di ujung lorong, Sundel Bolong berdiri diam menghadap dinding yang tampak berlubang bulat hitam pekat, sementara beberapa artefak keragaman budaya nyaris tersentuh tangan usil. Pecahkan misteri cahaya, luas bidang, dan sikap menghargai warisan budaya!",
+                tags: ["IPAS: Sifat Bahan & Cahaya", "Math: Klasifikasi & Luas", "PPKn: Menjaga Fasilitas & Budaya"],
+                levels: {
+                    1: {
+                        grade: "Kelas 4 • IPAS & Data",
+                        title: "Artefak Aneh di Lemari Kaca",
+                        mysteryIntro: "Di dalam lemari pajang museum yang berembun, kamu menemukan 6 benda peninggalan yang tercampur aduk. Sundel Bolong berbisik agar kamu mengelompokkannya berdasarkan sifat bahan:",
+                        clues: [
+                            "Daftar benda: (1) Lensa kaca pembesar, (2) Batu granit, (3) Gelas bening, (4) Spons laut, (5) Plastik mika bening, (6) Besi tua.",
+                            "Benda <strong>tembus cahaya</strong> meneruskan hampir seluruh cahaya yang mengenainya."
+                        ],
+                        question: "Berapa banyak benda dari daftar di atas yang termasuk kelompok benda tembus cahaya (transparan)?",
+                        options: [
+                            { id: "A", text: "Terdapat 2 benda, yaitu lensa kaca pembesar dan spons laut yang berpori." },
+                            { id: "B", text: "Terdapat 3 benda, yaitu lensa kaca pembesar, gelas bening, dan plastik mika." },
+                            { id: "C", text: "Terdapat 4 benda, yaitu semua benda kecuali batu granit dan batang besi tua." }
+                        ],
+                        correct: "B",
+                        hint: "Amati sifat masing-masing benda: pilih hanya benda bening yang dapat meneruskan cahaya dengan jelas.",
+                        evidenceTitle: "Klasifikasi Sifat Bahan Museum",
+                        evidenceDesc: "Terdapat 3 benda tembus cahaya yang membiaskan cahaya lampu lorong hingga menimbulkan kilau aneh."
+                    },
+                    2: {
+                        grade: "Kelas 5 • IPAS & Geometri",
+                        title: "Lubang Hitam atau Bayangan?",
+                        mysteryIntro: "Warga yang melongok dari jendela berteriak ketakutan melihat lubang hitam besar di dinding museum! Saat lampu senter digeser ke kiri, lingkaran hitam di dinding ikut bergeser ke kanan.",
+                        clues: [
+                            "Ketika lampu sorot digeser, posisi lingkaran hitam di dinding berpindah tempat.",
+                            "Bidang dinding yang terkena bayangan berbentuk persegi panjang dengan panjang $4\\text{ meter}$ dan lebar $2\\text{ meter}$."
+                        ],
+                        question: "Apa kesimpulan ilmiah dari fenomena lingkaran hitam tersebut, dan berapa luas bidang dinding yang tertutup bayangan?",
+                        options: [
+                            { id: "A", text: "Itu adalah lubang asli pada tembok museum dengan luas permukaan dinding sebesar $6\\text{ m}^2$." },
+                            { id: "B", text: "Itu adalah bayangan benda gelap akibat cahaya merambat lurus dengan luas bidang $8\\text{ m}^2$." },
+                            { id: "C", text: "Itu adalah pantulan cermin dari luar jendela lorong dengan luas bidang sebesar $12\\text{ m}^2$." }
+                        ],
+                        correct: "B",
+                        hint: "Perhatikan perubahan posisi lingkaran hitam saat lampu digeser, lalu hitung luas persegi panjang menggunakan panjang dan lebar dinding.",
+                        evidenceTitle: "Ilusi Bayangan Dinding Museum",
+                        evidenceDesc: "Cahaya merambat lurus sehingga benda buram di depan lampu menciptakan bayangan seluas 8 m² yang tampak seperti lubang."
+                    },
+                    3: {
+                        grade: "Kelas 4–5 • Pendidikan Pancasila",
+                        title: "Menjaga Warisan Budaya & Fasilitas Umum",
+                        mysteryIntro: "Di ruang pameran alat musik tradisional dan pakaian adat Nusantara, Sundel Bolong menjaga kotak kaca agar tidak dicoret-coret pengunjung yang tidak bertanggung jawab.",
+                        clues: [
+                            "Museum adalah <strong>fasilitas umum</strong> yang menyimpan kekayaan <strong>keragaman budaya Indonesia</strong>.",
+                            "Menghargai keragaman budaya daerah lain dan merawat fasilitas umum adalah wujud pengamalan Sila ke-3 Pancasila (Persatuan Indonesia)."
+                        ],
+                        question: "Tindakan manakah yang menunjukkan sikap warga negara yang baik saat berkunjung ke museum budaya?",
+                        options: [
+                            { id: "A", text: "Mematuhi aturan tidak menyentuh artefak, menjaga kebersihan, dan menghargai keragaman budaya." },
+                            { id: "B", text: "Mempelajari hanya budaya dari daerah asal sendiri dan mengabaikan peninggalan daerah lain." },
+                            { id: "C", text: "Mengambil foto menggunakan lampu kilat jarak dekat serta menyentuh ukiran kayu bersejarah." }
+                        ],
+                        correct: "A",
+                        hint: "Ingat materi Pendidikan Pancasila Kelas 4–5: Kebinekaan budaya bangsa harus dihormati dan fasilitas umum wajib dijaga bersama.",
+                        evidenceTitle: "Piagam Pelestarian Budaya Nusantara",
+                        evidenceDesc: "Menghargai keragaman budaya dan merawat fasilitas umum memperkuat persatuan bangsa."
+                    }
+                }
+            },
+            4: {
+                title: "Suster Ngesot: Jejak di Koridor Rumah Sakit Tua",
+                shortTitle: "Suster Ngesot: Klinik",
+                location: "Pusat Kesehatan Kampung",
+                icon: "fa-stethoscope",
+                themeColor: "blue",
+                summary: "Suara gesekan pelan terdengar di koridor klinik tua yang lampunya berkedip. Alat ukur suhu dan denah ruangan tertukar!",
+                story: "Lampu neon di koridor bangunan klinik lama berkedip-kedip pelan. Terlihat jejak garis sejajar di lantai yang bersih dan suara gesekan pelan. Suster Ngesot penjaga kesehatan meninggalkan petunjuk kebersihan, catatan suhu ruangan yang aneh, dan pesan penting tentang hak serta kewajiban menjaga kesehatan!",
+                tags: ["IPAS: Kesehatan & Suhu", "Math: Pengukuran & Selisih", "PPKn: Hak & Kewajiban Sehat"],
+                levels: {
+                    1: {
+                        grade: "Kelas 4 • IPAS & Pengukuran",
+                        title: "Alat Ukur di Ruang Periksa",
+                        mysteryIntro: "Di atas meja periksa yang berdebu, kotak peralatan medis terbuka sendiri! Tiga alat ukur tergeletak di samping catatan panjang perban gulung.",
+                        clues: [
+                            "Panjang perban pertama adalah $120\\text{ cm}$, dan perban kedua adalah $80\\text{ cm}$.",
+                            "Alat ukur yang tersedia: Termometer, Penggaris/Meteran, dan Timbangan."
+                        ],
+                        question: "Alat apa yang tepat untuk mengukur panjang perban, dan berapa total panjang kedua perban tersebut dalam satuan meter?",
+                        options: [
+                            { id: "A", text: "Termometer klinis, dengan total panjang kedua gulungan perban mencapai $200\\text{ meter}$." },
+                            { id: "B", text: "Meteran atau penggaris, dengan total panjang kedua gulungan perban tepat $2\\text{ meter}$." },
+                            { id: "C", text: "Timbangan duduk, dengan total panjang kedua gulungan perban mencapai $20\\text{ meter}$." }
+                        ],
+                        correct: "B",
+                        hint: "Jumlahkan panjang kedua perban dalam sentimeter terlebih dahulu, lalu ubah ke satuan meter ($1\\text{ meter} = 100\\text{ cm}$).",
+                        evidenceTitle: "Standar Kebersihan & Ukur Klinik",
+                        evidenceDesc: "Meteran digunakan untuk mengukur besaran panjang, dan 200 cm setara dengan 2 meter."
+                    },
+                    2: {
+                        grade: "Kelas 5 • IPAS & Data Suhu",
+                        title: "Misteri Suhu Dingin Tengah Malam",
+                        mysteryIntro: "Koridor klinik terasa sangat dingin pada pukul 00.00 hingga membuat napas berembun, lalu berubah hangat di siang hari. Suster Ngesot mencatat suhu ruangan pada empat waktu:",
+                        clues: [
+                            "Pukul 00.00 = $20^\\circ\\text{C}$",
+                            "Pukul 06.00 = $22^\\circ\\text{C}$",
+                            "Pukul 12.00 = $30^\\circ\\text{C}$",
+                            "Pukul 18.00 = $24^\\circ\\text{C}$"
+                        ],
+                        question: "Berapa selisih suhu tertinggi dan terendah pada catatan klinik tersebut, dan pukul berapa ruangan terasa paling panas?",
+                        options: [
+                            { id: "A", text: "Selisih suhu sebesar $10^\\circ\\text{C}$, dengan kondisi ruangan paling panas terjadi pada pukul 12.00." },
+                            { id: "B", text: "Selisih suhu sebesar $8^\\circ\\text{C}$, dengan kondisi ruangan paling panas terjadi pada pukul 18.00." },
+                            { id: "C", text: "Selisih suhu sebesar $6^\\circ\\text{C}$, dengan kondisi ruangan paling panas terjadi pada pukul 06.00." }
+                        ],
+                        correct: "A",
+                        hint: "Temukan angka suhu paling tinggi dan paling rendah pada keempat waktu pencatatan, lalu kurangkan keduanya.",
+                        evidenceTitle: "Catatan Suhu Koridor Klinik",
+                        evidenceDesc: "Perubahan suhu alami siang-malam sebesar 10°C menjelaskan mengapa koridor terasa dingin di tengah malam."
+                    },
+                    3: {
+                        grade: "Kelas 4–5 • Pendidikan Pancasila",
+                        title: "Hak & Kewajiban Lingkungan Sehat",
+                        mysteryIntro: "Suster Ngesot menemukan tumpukan sampah masker dan botol plastik di dekat saluran air klinik yang dapat memicu penyakit bagi warga kampung.",
+                        clues: [
+                            "Setiap warga memiliki <strong>hak</strong> untuk mendapatkan pelayanan kesehatan dan lingkungan yang bersih.",
+                            "Untuk mendapatkan hak tersebut, setiap warga memiliki <strong>kewajiban</strong> menjaga kebersihan diri dan tidak membuang sampah sembarangan."
+                        ],
+                        question: "Bagaimana hubungan yang benar antara hak dan kewajiban dalam menjaga kesehatan lingkungan kampung?",
+                        options: [
+                            { id: "A", text: "Hak dan kewajiban harus dijalankan seimbang; warga wajib menjaga kebersihan agar berhak hidup sehat." },
+                            { id: "B", text: "Warga bebas membuang sampah di sekitar klinik karena petugas kebersihan sudah dibayar untuk menyapu." },
+                            { id: "C", text: "Hak memperoleh udara segar dan lingkungan sehat harus diberikan terlebih dahulu tanpa syarat apa pun." }
+                        ],
+                        correct: "A",
+                        hint: "Ingat pelajaran Pendidikan Pancasila: Pelaksanaan hak dan kewajiban harus seimbang demi kebaikan bersama.",
+                        evidenceTitle: "Piagam Hak & Kewajiban Sehat",
+                        evidenceDesc: "Keseimbangan hak dan kewajiban menjaga kebersihan menjamin kesehatan seluruh warga Kampung Bayangan."
+                    }
+                }
+            },
+            5: {
+                title: "Vampire China (Jiangshi): Misteri Lentera dan Energi",
+                shortTitle: "Jiangshi: Rumah Lentera",
+                location: "Kawasan Lentera & Pecinan Fantasi",
+                icon: "fa-bolt",
+                themeColor: "amber",
+                summary: "Lentera merah berkedip redup lalu padam satu per satu! Jiangshi melompat menjaga kotak sekring dan pesan toleransi.",
+                story: "Di lorong berhiaskan lampion merah, cahaya tiba-tiba meredup dan padam secara misterius! Sesosok Jiangshi dengan jimat kertas bertuliskan simbol rangkaian listrik melompat menjaga gerbang Rumah Lentera. Bantu nyalakan kembali lentera dengan ilmu energi, operasi hitung, dan sikap toleransi antarwarga!",
+                tags: ["IPAS: Energi & Konduktor", "Math: Operasi Hitung", "PPKn: Hemat Energi & Toleransi"],
+                levels: {
+                    1: {
+                        grade: "Kelas 4 • IPAS & Berhitung",
+                        title: "Lentera Redup di Lorong Merah",
+                        mysteryIntro: "Sebanyak 24 lentera festival tergantung di sepanjang lorong. Tiba-tiba angin dingin bertiup dan beberapa lentera padam!",
+                        clues: [
+                            "Total lentera terpasang: $24$ buah.",
+                            "Sebanyak $9$ lentera kehabisan baterai dan $4$ lentera panel suryanya tertutup daun kering.",
+                            "Sumber energi lentera ini berasal dari baterai (energi kimia) dan panel surya (energi matahari)."
+                        ],
+                        question: "Berapa jumlah lentera yang masih menyala terang di lorong tersebut?",
+                        options: [
+                            { id: "A", text: "Sebanyak 15 buah lentera masih menyala terang di sepanjang lorong." },
+                            { id: "B", text: "Sebanyak 11 buah lentera masih menyala terang di sepanjang lorong." },
+                            { id: "C", text: "Sebanyak 13 buah lentera masih menyala terang di sepanjang lorong." }
+                        ],
+                        correct: "B",
+                        hint: "Gabungkan jumlah lentera yang kehabisan baterai dan yang tertutup daun kering, lalu kurangkan dari total lentera.",
+                        evidenceTitle: "Inventaris Sumber Energi Lentera",
+                        evidenceDesc: "Dari 24 lentera, 13 padam akibat baterai habis dan panel surya tertutup, menyisakan 11 lentera menyala."
+                    },
+                    2: {
+                        grade: "Kelas 5 • IPAS Listrik",
+                        title: "Jimat Rangkaian Tertutup",
+                        mysteryIntro: "Jiangshi menempelkan jimat kuning di kotak listrik. Kabel penghubung baterai dan lampu terputus, dan hanya satu benda yang bisa menyambungkan arus listrik!",
+                        clues: [
+                            "Syarat lampu menyala: Rangkaian harus <strong>tertutup</strong> dan dihubungkan dengan benda <strong>konduktor</strong> (penghantar listrik).",
+                            "Benda yang ditemukan di lantai: (1) Sendok logam tembaga, (2) Penggaris plastik, (3) Sumpit kayu kering."
+                        ],
+                        question: "Benda manakah yang harus dipasang untuk menyambung kabel agar arus listrik mengalir dan lentera utama menyala?",
+                        options: [
+                            { id: "A", text: "Sumpit kayu kering, karena serat kayu alami mampu menyimpan daya listrik baterai." },
+                            { id: "B", text: "Sendok logam tembaga, karena bahan logam merupakan konduktor penghantar arus listrik." },
+                            { id: "C", text: "Penggaris plastik bening, karena plastik mampu memantulkan cahaya ke dalam kabel." }
+                        ],
+                        correct: "B",
+                        hint: "Bedakan antara benda konduktor (penghantar panas dan listrik) dengan benda isolator (penghambat listrik).",
+                        evidenceTitle: "Pola Konduktor & Rangkaian Tertutup",
+                        evidenceDesc: "Logam tembaga berfungsi sebagai konduktor untuk menutup rangkaian listrik sehingga lentera menyala kembali."
+                    },
+                    3: {
+                        grade: "Kelas 4–5 • Pendidikan Pancasila",
+                        title: "Hemat Energi & Toleransi di Rumah Lentera",
+                        mysteryIntro: "Saat lentera kembali menyala terang, warga dari berbagai latar belakang suku dan budaya berkumpul membantu menghias kawasan pecinan untuk perayaan kampung.",
+                        clues: [
+                            "Mematikan lampu/lentera saat siang hari adalah <strong>kewajiban menghemat energi</strong> agar cadangan energi tetap tersedia.",
+                            "Bekerja sama menghias lingkungan tanpa membeda-bedakan suku, agama, atau ras adalah wujud sikap <strong>toleransi</strong> dan Bhinneka Tunggal Ika."
+                        ],
+                        question: "Sikap manakah yang mencerminkan pengamalan nilai Pancasila di kawasan Rumah Lentera?",
+                        options: [
+                            { id: "A", text: "Mematikan lentera di siang hari untuk menghemat energi serta menghormati warga yang berbeda budaya." },
+                            { id: "B", text: "Membiarkan seluruh lentera menyala penuh sepanjang siang dan malam agar kampung selalu tampak meriah." },
+                            { id: "C", text: "Membentuk kelompok kerja bakti yang terpisah-pisah berdasarkan kesamaan asal daerah masing-masing." }
+                        ],
+                        correct: "A",
+                        hint: "Ingat nilai Pendidikan Pancasila: Menghemat energi adalah wujud tanggung jawab bersama, dan toleransi menjaga kerukunan dalam keberagaman.",
+                        evidenceTitle: "Piagam Toleransi & Hemat Energi",
+                        evidenceDesc: "Perilaku hemat energi dan sikap toleransi antarwarga menciptakan suasana kampung yang damai dan terang."
+                    }
+                }
+            },
+            6: {
+                title: "Monster: Makhluk Misterius di Sungai",
+                shortTitle: "Monster: Sungai Keruh",
+                location: "Sungai & Hutan Kampung",
+                icon: "fa-water",
+                themeColor: "cyan",
+                summary: "Air sungai mendadak keruh kecokelatan! Sosok besar bersisik terlihat melintas di dasar sungai akibat sampah yang menumpuk.",
+                story: "Warga yang melintas di jembatan kayu berlari ketakutan setelah melihat bayangan monster air besar dan ribuan ikan yang menghilang! Air sungai yang biasanya jernih berubah keruh. Ternyata Monster Sungai sedang sedih melihat ekosistemnya rusak. Selidiki ekosistem sungai dan selesaikan masalahnya lewat musyawarah!",
+                tags: ["IPAS: Habitat & Rantai Makanan", "Math: Piktogram & Data", "PPKn: Musyawarah & Kelestarian"],
+                levels: {
+                    1: {
+                        grade: "Kelas 4 • IPAS & Piktogram",
+                        title: "Jejak Makhluk di Tepi Sungai",
+                        mysteryIntro: "Di lumpur tepi sungai yang basah, kamu mengamati berbagai makhluk hidup dan mencatat jumlahnya dalam piktogram sederhana (1 simbol = 5 ekor):",
+                        clues: [
+                            "Ikan kecil: 🐟 🐟 🐟 🐟 ($4 \\times 5$ ekor)",
+                            "Capung air: 🪰 🪰 🪰 ($3 \\times 5$ ekor)",
+                            "Katak hijau: 🐸 🐸 ($2 \\times 5$ ekor)",
+                            "Ikan bernapas dengan insang, sedangkan katak dewasa bernapas dengan paru-paru dan kulit lembap."
+                        ],
+                        question: "Berapa total seluruh hewan yang tercatat di tepi sungai berdasarkan piktogram tersebut?",
+                        options: [
+                            { id: "A", text: "Total keseluruhan hewan yang tercatat di tepi sungai adalah 9 ekor." },
+                            { id: "B", text: "Total keseluruhan hewan yang tercatat di tepi sungai adalah 45 ekor." },
+                            { id: "C", text: "Total keseluruhan hewan yang tercatat di tepi sungai adalah 35 ekor." }
+                        ],
+                        correct: "B",
+                        hint: "Hitung jumlah seluruh gambar simbol pada piktogram terlebih dahulu, lalu kalikan dengan nilai satu simbol.",
+                        evidenceTitle: "Data Piktogram Habitat Sungai",
+                        evidenceDesc: "Tercatat 45 ekor hewan air dan amfibi yang bergantung pada kejernihan ekosistem sungai."
+                    },
+                    2: {
+                        grade: "Kelas 5 • IPAS Rantai Makanan",
+                        title: "Misteri Hilangnya Ikan Sungai",
+                        mysteryIntro: "Monster Sungai menunjuk tiga titik aliran air yang berbeda tingkat kekeruhannya. Data pengamatan menunjukkan hubungan langsung pada rantai makanan:",
+                        clues: [
+                            "<strong>Hulu Sungai (Jernih):</strong> Ditemukan $50$ ikan kecil dan banyak lumut/tumbuhan air.",
+                            "<strong>Tengah Sungai (Agak Keruh):</strong> Ditemukan $20$ ikan kecil.",
+                            "<strong>Hilir Sungai (Sangat Keruh & Banyak Sampah Plastik):</strong> Hanya ditemukan $3$ ikan kecil."
+                        ],
+                        question: "Apa dampak paling logis jika tumpukan sampah di Hilir Sungai tidak segera dibersihkan terhadap rantai makanan?",
+                        options: [
+                            { id: "A", text: "Populasi ikan kecil menurun drastis sehingga burung pemakan ikan di sungai ikut kekurangan makanan." },
+                            { id: "B", text: "Tumbuhan air di dasar sungai akan tumbuh semakin lebat karena tertutup lapisan sampah plastik." },
+                            { id: "C", text: "Kadar oksigen di dalam air sungai meningkat tajam sehingga ikan berpindah semuanya ke bagian hilir." }
+                        ],
+                        correct: "A",
+                        hint: "Air keruh menghalangi cahaya matahari masuk ke dasar sungai sehingga tumbuhan air mati dan mengganggu seluruh rantai makanan.",
+                        evidenceTitle: "Analisis Rantai Makanan Sungai",
+                        evidenceDesc: "Pencemaran di hilir menurunkan populasi ikan dari 50 menjadi 3 ekor, mengancam keseimbangan rantai makanan."
+                    },
+                    3: {
+                        grade: "Kelas 4–5 • Pendidikan Pancasila",
+                        title: "Musyawarah Pembersihan Sungai Kampung",
+                        mysteryIntro: "Untuk membersihkan sampah sungai, warga kampung berkumpul di balai desa. Namun terjadi perbedaan pendapat: sebagian warga ingin kerja bakti hari Minggu pagi, sementara sebagian lain mengusulkan Sabtu sore.",
+                        clues: [
+                            "Pengambilan keputusan bersama untuk kepentingan umum dilakukan melalui <strong>musyawarah untuk mencapai mufakat</strong> (Sila ke-4 Pancasila).",
+                            "Jika mufakat telah diputuskan bersama, seluruh warga wajib melaksanakannya dengan lapang dada."
+                        ],
+                        question: "Bagaimana cara terbaik menyelesaikan perbedaan pendapat jadwal kerja bakti sungai sesuai nilai Sila ke-4 Pancasila?",
+                        options: [
+                            { id: "A", text: "Bermusyawarah dengan tenang, saling menghargai usulan, dan menyepakati jadwal bersama." },
+                            { id: "B", text: "Menyerahkan keputusan sepenuhnya kepada satu kelompok warga yang paling sering datang ke sungai." },
+                            { id: "C", text: "Menunda kegiatan pembersihan sungai sampai semua warga memiliki jadwal luang yang sama persis." }
+                        ],
+                        correct: "A",
+                        hint: "Ingat Sila ke-4 Pancasila: Kerakyatan yang dipimpin oleh hikmat kebijaksanaan dalam permusyawaratan/perwakilan.",
+                        evidenceTitle: "Keputusan Mufakat Sungai Bersih",
+                        evidenceDesc: "Melalui musyawarah mufakat, warga sepakat bergotong royong membersihkan sungai hingga kembali jernih."
+                    }
+                }
+            },
+            7: {
+                title: "Naga: Api dari Gunung Kabut",
+                shortTitle: "Naga: Gunung Kabut",
+                location: "Kaki Gunung & Lab Cuaca",
+                icon: "fa-volcano",
+                themeColor: "red",
+                summary: "Kilatan cahaya merah dan kepulan asap putih membumbung dari puncak gunung! Naga penjaga menguji pengetahuan gejala alam dan kemanusiaan.",
+                story: "Langit malam di atas Gunung Kabut memerah disertai gemuruh halus dan kepulan asap putih! Warga mengira Naga Api sedang murka. Saat tiba di Pos Pengamatan Cuaca, sang Naga ternyata sedang mengawasi alat pencatat suhu bumi, arah angin, dan pos bantuan kemanusiaan. Bantu warga membaca tanda alam dan saling menolong!",
+                tags: ["IPAS: Gejala Alam & Cuaca", "Math: Arah & Grafik", "PPKn: Sila ke-2 Kemanusiaan"],
+                levels: {
+                    1: {
+                        grade: "Kelas 4 • IPAS & Arah Mata Angin",
+                        title: "Tanda Asap di Puncak Gunung",
+                        mysteryIntro: "Dari Pos Pengamatan di kaki gunung, asap putih terlihat tertiup angin kencang! Kompas di meja laboratorium berputar lalu menunjuk arah:",
+                        clues: [
+                            "Puncak Gunung Kabut berada tepat di sebelah <strong>Utara</strong> dari kampung.",
+                            "Angin bertiup kencang dari arah Utara menuju ke <strong>Selatan</strong>.",
+                            "Pos Aman Evakuasi berada di sebelah <strong>Timur</strong> bukit (tegak lurus dari arah tiupan abu)."
+                        ],
+                        question: "Ke arah mana warga harus berjalan dari kampung menuju Pos Aman agar terhindar dari tiupan abu vulkanik?",
+                        options: [
+                            { id: "A", text: "Berjalan lurus ke arah Utara agar dapat mengamati puncak kawah gunung dari jarak dekat." },
+                            { id: "B", text: "Berjalan ke arah Selatan mengikuti jalur hembusan angin yang membawa kepulan asap putih." },
+                            { id: "C", text: "Berjalan ke arah Timur menuju Pos Aman Evakuasi yang berada di luar jalur hembusan abu." }
+                        ],
+                        correct: "C",
+                        hint: "Hindari berjalan mendekati sumber asap maupun searah dengan arah tiupan angin pembawa abu.",
+                        evidenceTitle: "Peta Arah Angin Gunung Kabut",
+                        evidenceDesc: "Membaca arah mata angin membantu menghindari sebaran abu dan menuju Pos Aman di sebelah Timur."
+                    },
+                    2: {
+                        grade: "Kelas 5 • IPAS & Grafik Suhu",
+                        title: "Grafik Suhu Kawah Misterius",
+                        mysteryIntro: "Naga menunjukkan layar monitor suhu tanah dari tiga pos pemantauan selama 3 jam terakhir. Perhatikan tren kenaikan suhunya:",
+                        clues: [
+                            "<strong>Pos Merpati:</strong> Jam 01.00 ($28^\\circ\\text{C}$) $\\rightarrow$ Jam 02.00 ($28^\\circ\\text{C}$) $\\rightarrow$ Jam 03.00 ($29^\\circ\\text{C}$).",
+                            "<strong>Pos Elang:</strong> Jam 01.00 ($25^\\circ\\text{C}$) $\\rightarrow$ Jam 02.00 ($31^\\circ\\text{C}$) $\\rightarrow$ Jam 03.00 ($38^\\circ\\text{C}$).",
+                            "<strong>Pos Rajawali:</strong> Jam 01.00 ($32^\\circ\\text{C}$) $\\rightarrow$ Jam 02.00 ($30^\\circ\\text{C}$) $\\rightarrow$ Jam 03.00 ($28^\\circ\\text{C}$)."
+                        ],
+                        question: "Pos manakah yang menunjukkan tren peningkatan aktivitas panas bumi paling drastis dan wajib dipantau ketat?",
+                        options: [
+                            { id: "A", text: "Pos Elang, karena mencatat lonjakan kenaikan suhu secara terus-menerus sebesar $13^\\circ\\text{C}$." },
+                            { id: "B", text: "Pos Rajawali, karena memiliki catatan suhu paling tinggi pada awal pengamatan jam 01.00." },
+                            { id: "C", text: "Pos Merpati, karena suhu tanahnya bertahan stabil pada kisaran $28^\\circ\\text{C}$ hingga $29^\\circ\\text{C}$." }
+                        ],
+                        correct: "A",
+                        hint: "Perhatikan pola perubahan suhu dari jam ke jam pada setiap pos, bukan sekadar angka tertinggi pada jam pertama.",
+                        evidenceTitle: "Tren Grafik Suhu Geotermal",
+                        evidenceDesc: "Pos Elang mencatat lonjakan suhu 13°C secara berturut-turut, menandakan peningkatan aktivitas panas bumi."
+                    },
+                    3: {
+                        grade: "Kelas 4–5 • Pendidikan Pancasila",
+                        title: "Posko Kemanusiaan Gunung Kabut",
+                        mysteryIntro: "Di Pos Aman Evakuasi, beberapa warga lansia dan anak kecil dari dusun lereng gunung membutuhkan selimut, air minum, dan penghiburan.",
+                        clues: [
+                            "Membantu sesama yang tertimpa musibah tanpa pamrih adalah pengamalan <strong>Sila ke-2 Pancasila (Kemanusiaan yang Adil dan Beradab)</strong>.",
+                            "Sikap empati dan rela menolong meringankan beban saudara sebangsa."
+                        ],
+                        question: "Tindakan manakah yang paling mencerminkan nilai Sila ke-2 Pancasila saat berada di pos pengungsian sementara?",
+                        options: [
+                            { id: "A", text: "Mendahulukan lansia dan anak-anak untuk mendapat selimut serta berbagi bekal dengan ikhlas." },
+                            { id: "B", text: "Menyimpan persediaan selimut dan air minum untuk anggota keluarga sendiri agar tetap aman." },
+                            { id: "C", text: "Menunggu tim bantuan dari luar kota datang sebelum membagikan air minum yang tersedia." }
+                        ],
+                        correct: "A",
+                        hint: "Ingat Sila ke-2 Pancasila: Mengakui persamaan derajat, saling mencintai sesama manusia, dan gemar melakukan kegiatan kemanusiaan.",
+                        evidenceTitle: "Lencana Kemanusiaan Gunung Kabut",
+                        evidenceDesc: "Sikap peduli, berbagi, dan mendahulukan kelompok rentan mencerminkan nilai kemanusiaan yang adil dan beradab."
+                    }
+                }
+            },
+            8: {
+                title: "Drakula: Kasus Terakhir di Kastel Data",
+                shortTitle: "Drakula: Kastel Data",
+                location: "Kastel Tua di Puncak Bukit",
+                icon: "fa-chess-rook",
+                themeColor: "indigo",
+                summary: "Gerbang besi Kastel Data berderit terbuka! Drakula sang penjaga arsip menguji pola bilangan, klasifikasi sains, dan persatuan.",
+                story: "Di puncak bukit yang diselimuti kabut ungu, Kastel Data berdiri megah. Drakula berjubah hitam menyambut Tim Detektif Cilik di ruang arsip raksasa. Di sinilah arsip seluruh peristiwa kampung disimpan! Pecahkan tiga kunci ruang arsip untuk membuka jalan menuju Final Misteri!",
+                tags: ["IPAS: Klasifikasi Fenomena", "Math: Pola Bilangan", "PPKn: Persatuan Indonesia"],
+                levels: {
+                    1: {
+                        grade: "Kelas 4 • IPAS Lintas Konsep",
+                        title: "Arsip Bukti yang Terkunci",
+                        mysteryIntro: "Drakula membuka peti arsip pertama berisi catatan fenomena dari stage sebelumnya yang tercampur acak. Cocokkan fakta ilmiahnya!",
+                        clues: [
+                            "Fenomena 1: Tanaman pucat di tempat gelap (Kebun Zombie).",
+                            "Fenomena 2: Lingkaran gelap berpindah saat senter digeser (Museum Sundel Bolong).",
+                            "Fenomena 3: Lentera menyala saat dihubungkan sendok tembaga (Rumah Jiangshi)."
+                        ],
+                        question: "Pasangan konsep IPAS yang paling tepat untuk menjelaskan ketiga fenomena di atas secara berurutan adalah...",
+                        options: [
+                            { id: "A", text: "Fotosintesis tumbuhan $\\rightarrow$ Cahaya merambat lurus $\\rightarrow$ Konduktor listrik." },
+                            { id: "B", text: "Gaya tarik magnet $\\rightarrow$ Perubahan wujud benda $\\rightarrow$ Isolator listrik." },
+                            { id: "C", text: "Perputaran rotasi bumi $\\rightarrow$ Rantai makanan $\\rightarrow$ Sumber energi gerak." }
+                        ],
+                        correct: "A",
+                        hint: "Hubungkan masing-masing peristiwa dengan sifat cahaya, kebutuhan tumbuhan, dan sifat benda penghantar listrik.",
+                        evidenceTitle: "Arsip Induk Sains Kampung",
+                        evidenceDesc: "Seluruh kejadian misterius di kampung terbukti merupakan fenomena IPAS yang dapat dijelaskan secara logis."
+                    },
+                    2: {
+                        grade: "Kelas 5 • Matematika Pola Bilangan",
+                        title: "Kode Sandi Pola Kastel",
+                        mysteryIntro: "Untuk membuka pintu ruang brankas arsip, Drakula memberikan teka-teki barisan kode bilangan misterius yang terukir di dinding batu:",
+                        clues: [
+                            "Barisan kode sandi yang terukir di pintu batu: $3, 6, 12, 24, \\dots$",
+                            "Amati hubungan antara satu bilangan dengan bilangan tepat di sebelahnya secara berurutan."
+                        ],
+                        question: "Berapa dua angka berikutnya untuk membuka kunci brankas Kastel Data tersebut?",
+                        options: [
+                            { id: "A", text: "Dua bilangan berikutnya adalah $36$ dan $48$." },
+                            { id: "B", text: "Dua bilangan berikutnya adalah $48$ dan $96$." },
+                            { id: "C", text: "Dua bilangan berikutnya adalah $30$ dan $36$." }
+                        ],
+                        correct: "B",
+                        hint: "Perhatikan perbandingan dari $3$ ke $6$, lalu dari $6$ ke $12$, dan dari $12$ ke $24$. Terapkan aturan yang sama untuk dua suku berikutnya.",
+                        evidenceTitle: "Kunci Pola Bilangan Kastel",
+                        evidenceDesc: "Pola bilangan kelipatan dua ($48$ dan $96$) berhasil membuka ruang penyimpanan arsip utama."
+                    },
+                    3: {
+                        grade: "Kelas 4–5 • Pendidikan Pancasila",
+                        title: "Sumpah Persatuan Penjaga Arsip",
+                        mysteryIntro: "Di dinding utama Kastel Data terukir semboyan negara Indonesia: <strong>Bhinneka Tunggal Ika</strong>. Drakula mengajukan satu pertanyaan terakhir sebelum membukakan gerbang Final Misteri.",
+                        clues: [
+                            "Kampung Bayangan dihuni warga dari berbagai suku, bahasa daerah, agama, dan kebiasaan yang berbeda-beda.",
+                            "Semboyan <strong>Bhinneka Tunggal Ika</strong> berarti berbeda-beda tetapi tetap satu jua (Sila ke-3 Pancasila)."
+                        ],
+                        question: "Mengapa persatuan dan kesatuan sangat penting bagi kemajuan Kampung Bayangan dan bangsa Indonesia?",
+                        options: [
+                            { id: "A", text: "Karena dengan bersatu dan menghargai perbedaan, tugas berat menjadi ringan serta kampung tetap rukun." },
+                            { id: "B", text: "Karena persatuan membuat seluruh warga memiliki bahasa daerah dan kesenian adat yang seragam." },
+                            { id: "C", text: "Karena persatuan hanya diperlukan ketika kampung sedang menghadapi bencana alam dari luar." }
+                        ],
+                        correct: "A",
+                        hint: "Ingat makna Persatuan Indonesia (Sila ke-3): Keberagaman adalah kekuatan jika disatukan oleh sikap saling menghormati.",
+                        evidenceTitle: "Meterai Bhinneka Tunggal Ika",
+                        evidenceDesc: "Persatuan dalam keberagaman menjadi pondasi utama keberhasilan seluruh warga Kampung Bayangan."
+                    }
+                }
+            },
+            9: {
+                isFinal: true,
+                title: "FINAL MISTERI: Rahasia Agung Malam Festival Kampung",
+                shortTitle: "FINAL MISTERI: 2 Level Puncak",
+                location: "Alun-Alun Utama Kampung Bayangan",
+                icon: "fa-crown",
+                themeColor: "amber",
+                summary: "Dua level misteri besar menyatukan seluruh petunjuk! Delapan penjaga misteri berkumpul di alun-alun untuk menguji ketajaman analisis dan kebijaksanaanmu.",
+                story: "Tepat pukul 23.55, kabut ungu berkumpul di tengah Alun-Alun Kampung Bayangan! Kedelapan penjaga misteri—Zombie, Pocong, Sundel Bolong, Suster Ngesot, Jiangshi, Monster Sungai, Naga, dan Drakula—berdiri melingkari sebuah peti kristal raksasa berisi Bintang Festival. Terdapat DUA segel misteri berlapis yang memadukan IPAS, Matematika tingkat lanjut Kelas 4–5, dan nilai-nilai Pancasila sebelum festival resmi dimulai!",
+                tags: ["Integrasi IPAS Kelas 4–5", "Integrasi Matematika Kelas 4–5", "Integrasi Pendidikan Pancasila"],
+                levels: {
+                    1: {
+                        grade: "Final Level 1 • Analisis Energi, Pecahan & Musyawarah",
+                        title: "Segel Pertama: Tata Cahaya & Logistik Festival",
+                        mysteryIntro: "Gembok luar Peti Kristal memancarkan cahaya redup dengan prasasti teka-teki terpadu tentang persiapan malam festival:",
+                        clues: [
+                            "<strong>Petunjuk 1 (IPAS):</strong> Panggung utama diterangi lampu LED hemat energi yang dirangkai secara <strong>paralel</strong> agar jika satu lampu padam, lampu lainnya tetap menyala terang.",
+                            "<strong>Petunjuk 2 (Matematika):</strong> Panitia menyiapkan $120$ paket konsumsi untuk warga. Sebanyak $\\frac{1}{4}$ bagian dibagikan kepada petugas keamanan, dan $\\frac{1}{3}$ dari <strong>sisanya</strong> diberikan kepada panitia anak-anak.",
+                            "<strong>Petunjuk 3 (Pendidikan Pancasila):</strong> Seluruh warga dari beragam suku dan agama bergotong royong menyiapkan panggung setelah menyepakati pembagian tugas lewat musyawarah."
+                        ],
+                        question: "Berapa sisa paket konsumsi setelah dibagikan kepada petugas keamanan dan panitia anak-anak, serta nilai Pancasila apa yang mendasari kerja sama warga tersebut?",
+                        options: [
+                            { id: "A", text: "Tersisa 50 paket konsumsi, mencerminkan pengamalan Sila ke-1 dan kemandirian individu." },
+                            { id: "B", text: "Tersisa 60 paket konsumsi, mencerminkan pengamalan Sila ke-3 (Persatuan) dan Sila ke-4 (Musyawarah)." },
+                            { id: "C", text: "Tersisa 90 paket konsumsi, mencerminkan pengamalan Sila ke-2 dan pembagian tugas sepihak." }
+                        ],
+                        correct: "B",
+                        requireReason: true,
+                        reasonPlaceholder: "Jelaskan langkah perhitungan sisa paket dan hubungan rangkaian paralel...",
+                        hint: "Hitung bertahap: $\\frac{1}{4}$ dari $120$ adalah $30$ (sisa $90$). Lalu hitung $\\frac{1}{3}$ dari sisa $90$ tersebut ($30$), sehingga sisa akhirnya $90 - 30 = 60$ paket.",
+                        evidenceTitle: "Kunci Segel Pertama Festival",
+                        evidenceDesc: "Rangkaian paralel menjaga keandalan lampu panggung, sisa 60 paket terhitung tepat, dan musyawarah-gotong royong menguatkan persatuan."
+                    },
+                    2: {
+                        grade: "Final Level 2 • Kasus Agung Sintesis Kampung Bayangan",
+                        title: "Segel Kedua: Misteri Denah & Deklarasi Kampung",
+                        mysteryIntro: "Segel pertama terbuka! Kini inti Peti Kristal menampilkan peta lengkap Kampung Bayangan beserta empat tanda fenomena alam dan data anggaran pemulihan lingkungan:",
+                        clues: [
+                            "<strong>Petunjuk 1 (IPAS):</strong> Untuk mencegah banjir dan menjaga kejernihan sungai saat hujan deras di gunung, warga menanam pohon di lereng bukit karena akar tumbuhan berfungsi <strong>menyerap dan menyimpan cadangan air tanah</strong>.",
+                            "<strong>Petunjuk 2 (Matematika):</strong> Panggung festival berbentuk persegi panjang dengan panjang $12\\text{ meter}$ dan lebar $8\\text{ meter}$. Di sekeliling tepi panggung akan dipasang lampu hias dengan jarak tiap lampu $2\\text{ meter}$.",
+                            "<strong>Petunjuk 3 (Pendidikan Pancasila):</strong> Deklarasi Kampung Bayangan menegaskan bahwa hak menikmati lingkungan bersih dan aman hanya terwujud bila seluruh warga adil menjalankan kewajibannya (Sila ke-5 Pancasila)."
+                        ],
+                        question: "Berapa banyak lampu hias yang dibutuhkan di sekeliling tepi panggung tersebut, dan mengapa penanaman pohon di bukit berkaitan erat dengan keadilan sosial warga kampung?",
+                        options: [
+                            { id: "A", text: "Dibutuhkan 48 lampu hias; karena pohon mempercepat aliran air hujan langsung menuju sungai hilir." },
+                            { id: "B", text: "Dibutuhkan 20 lampu hias; karena akar pohon menahan air tanah sehingga warga hilir terlindungi dari banjir." },
+                            { id: "C", text: "Dibutuhkan 40 lampu hias; karena daun pohon menyerap seluruh air hujan agar tidak jatuh ke tanah." }
+                        ],
+                        correct: "B",
+                        requireReason: true,
+                        reasonPlaceholder: "Tuliskan kesimpulan agungmu untuk menuntaskan seluruh Misteri Kampung Bayangan...",
+                        hint: "Hitung keliling panggung persegi panjang terlebih dahulu: $2 \\times (12 + 8) = 40\\text{ meter}$, lalu bagi keliling tersebut dengan jarak antar lampu ($2\\text{ meter}$).",
+                        evidenceTitle: "Mahkota Agung Detektif Kampung Bayangan",
+                        evidenceDesc: "Luar biasa! Keliling panggung 40 m membutuhkan 20 lampu (jarak 2 m), dan penghijauan hulu melindungi hak keselamatan seluruh warga secara adil!"
+                    }
+                }
+            }
+        };
+
+        // Game State (Tracks 8 stages x 3 levels + 1 final mystery x 2 levels = 26 cases)
+        let gameState = {
+            stars: 0,
+            completedLevels: {}, // Format: "1-1": true, ..., "9-2": true
+            evidenceBook: [],
+            currentStage: 1,
+            currentLevel: 1
+        };
+
+        // Load saved state if any
+        if (localStorage.getItem('kampungBayanganFullStateV3')) {
+            try {
+                gameState = JSON.parse(localStorage.getItem('kampungBayanganFullStateV3'));
+            } catch (e) {
+                console.error("Gagal memuat progres tersimpan:", e);
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('kampungBayanganFullStateV3', JSON.stringify(gameState));
+            updateUI();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('customToast');
+            document.getElementById('customToastMsg').innerText = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3500);
+        }
+
+        function openConfirmModal() {
+            document.getElementById('customConfirmModal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('customConfirmModal').classList.add('hidden');
+        }
+
+        function confirmResetAction() {
+            gameState = { stars: 0, completedLevels: {}, evidenceBook: [], currentStage: 1, currentLevel: 1 };
+            saveState();
+            closeConfirmModal();
+            playClickSound();
+            showToast("Seluruh progres investigasi telah direset! Mulai kembali dari Stage 1.");
+            renderMapGrid();
+        }
+
+        // Helper untuk mengecek apakah suatu Stage sudah terbuka
+        function isStageUnlocked(stageNum) {
+            if (stageNum === 1) return true;
+            const prevStage = stageNum - 1;
+            const prevMaxLvl = prevStage === 9 ? 2 : 3;
+            for (let l = 1; l <= prevMaxLvl; l++) {
+                if (!gameState.completedLevels[`${prevStage}-${l}`]) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // Helper untuk mengecek apakah suatu Level di dalam Stage sudah terbuka
+        function isLevelUnlocked(stageNum, levelNum) {
+            if (!isStageUnlocked(stageNum)) return false;
+            if (levelNum === 1) return true;
+            return Boolean(gameState.completedLevels[`${stageNum}-${levelNum - 1}`]);
+        }
+
+        // Render Ilustrasi Peta Desa Interaktif
+        function renderVillageMap() {
+            const mapVisual = document.getElementById('villageMapVisual');
+            if (!mapVisual) return;
+
+            const nodes = [
+                { id: 1, name: "1. Kebun Zombie", x: 110, y: 270, color: "#10b981" },
+                { id: 2, name: "2. Menara Pocong", x: 255, y: 185, color: "#a855f7" },
+                { id: 3, name: "3. Museum Sundel Bolong", x: 425, y: 275, color: "#ec4899" },
+                { id: 4, name: "4. Klinik Suster Ngesot", x: 585, y: 195, color: "#3b82f6" },
+                { id: 5, name: "5. Lentera Jiangshi", x: 755, y: 270, color: "#f59e0b" },
+                { id: 6, name: "6. Sungai Monster", x: 790, y: 105, color: "#06b6d4" },
+                { id: 7, name: "7. Gunung Naga", x: 560, y: 68, color: "#ef4444" },
+                { id: 8, name: "8. Kastel Drakula", x: 325, y: 72, color: "#6366f1" },
+                { id: 9, name: "9. FINAL: Alun-Alun", x: 125, y: 88, color: "#fbbf24" }
+            ];
+
+            const nodeSvg = nodes.map(n => {
+                const unlocked = isStageUnlocked(n.id);
+                const maxLvl = n.id === 9 ? 2 : 3;
+                let doneCount = 0;
+                for (let l = 1; l <= maxLvl; l++) {
+                    if (gameState.completedLevels[`${n.id}-${l}`]) doneCount++;
+                }
+                const completed = doneCount === maxLvl;
+                const fillCircle = completed ? "#10b981" : (unlocked ? n.color : "#334155");
+                const strokeCircle = completed ? "#fef08a" : (unlocked ? "#ffffff" : "#64748b");
+                const opacity = unlocked ? "1" : "0.65";
+                const cursor = unlocked ? "cursor-pointer" : "cursor-not-allowed";
+
+                return `
+                    <g onclick="handleMapNodeClick(${n.id})" class="${cursor} transition-transform hover:scale-105" style="opacity: ${opacity}; transform-origin: ${n.x}px ${n.y}px;">
+                        ${unlocked && !completed ? `<circle cx="${n.x}" cy="${n.y}" r="24" fill="${n.color}" opacity="0.28"><animate attributeName="r" values="18;26;18" dur="2.2s" repeatCount="indefinite"/></circle>` : ''}
+                        <circle cx="${n.x}" cy="${n.y}" r="17" fill="${fillCircle}" stroke="${strokeCircle}" stroke-width="3" />
+                        <text x="${n.x}" y="${n.y + 5}" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold" font-family="Poppins, sans-serif">${completed ? '★' : (unlocked ? n.id : '🔒')}</text>
+                        <rect x="${n.x - 66}" y="${n.y + 21}" width="132" height="22" rx="7" fill="#0f172a" fill-opacity="0.92" stroke="${unlocked ? n.color : '#475569'}" stroke-width="1.2" />
+                        <text x="${n.x}" y="${n.y + 35}" text-anchor="middle" fill="${unlocked ? '#f8fafc' : '#94a3b8'}" font-size="10.5" font-weight="600" font-family="Poppins, sans-serif">${n.name}</text>
+                    </g>
+                `;
+            }).join('');
+
+            mapVisual.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="text-sm sm:text-base font-bold text-purple-200 flex items-center">
+                        <i class="fa-solid fa-map-location-dot text-amber-400 mr-2"></i> Peta Wilayah & Jalur Investigasi Kampung Bayangan
+                    </h3>
+                    <div class="flex items-center space-x-3 text-[11px] text-slate-300">
+                        <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block mr-1"></span> Tuntas</span>
+                        <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block mr-1"></span> Aktif</span>
+                        <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-slate-600 inline-block mr-1"></span> Terkunci</span>
+                    </div>
+                </div>
+                <div class="w-full overflow-x-auto rounded-xl border border-slate-800 bg-slate-950">
+                    <svg viewBox="0 0 900 340" class="w-full min-w-[680px] h-auto block">
+                        <defs>
+                            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#1e1b4b"/>
+                                <stop offset="55%" stop-color="#0f172a"/>
+                                <stop offset="100%" stop-color="#064e3b" stop-opacity="0.55"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Latar Malam Kampung -->
+                        <rect width="900" height="340" fill="url(#skyGrad)" />
+                        <!-- Bulan Purnama & Kabut -->
+                        <circle cx="835" cy="45" r="24" fill="#fef08a" opacity="0.85" />
+                        <circle cx="826" cy="40" r="20" fill="#1e1b4b" opacity="0.25" />
+                        <!-- Gunung Kabut di Utara -->
+                        <polygon points="480,145 560,25 645,145" fill="#450a0a" stroke="#991b1b" stroke-width="2" />
+                        <polygon points="535,62 560,25 586,62 572,54 560,64 548,54" fill="#f87171" opacity="0.7" />
+                        <!-- Kastel di Bukit Barat Laut -->
+                        <rect x="295" y="42" width="60" height="45" fill="#312e81" stroke="#6366f1" stroke-width="1.5" />
+                        <polygon points="290,42 310,20 330,42" fill="#4338ca" />
+                        <polygon points="320,42 340,20 360,42" fill="#4338ca" />
+                        <!-- Sungai Berkelok dari Gunung ke Timur -->
+                        <path d="M 620 110 Q 720 75 810 115 T 895 210" fill="none" stroke="#0891b2" stroke-width="18" opacity="0.55" stroke-linecap="round" />
+                        <path d="M 620 110 Q 720 75 810 115 T 895 210" fill="none" stroke="#22d3ee" stroke-width="4" stroke-dasharray="10,8" opacity="0.8" />
+                        <!-- Pepohonan Hutan Kampung -->
+                        <g fill="#065f46" opacity="0.7">
+                            <polygon points="45,210 60,175 75,210" />
+                            <polygon points="180,295 195,260 210,295" />
+                            <polygon points="340,210 355,175 370,210" />
+                            <polygon points="670,220 685,185 700,220" />
+                            <polygon points="845,285 860,250 875,285" />
+                        </g>
+                        <!-- Jalur Setapak Penghubung Stage 1 -> 9 -->
+                        <path d="M 110 270 L 255 185 L 425 275 L 585 195 L 755 270 L 790 105 L 560 68 L 325 72 L 125 88" fill="none" stroke="#a855f7" stroke-width="4" stroke-dasharray="9,7" opacity="0.75" />
+                        <!-- Titik Lokasi Setiap Stage -->
+                        ${nodeSvg}
+                    </svg>
+                </div>
+            `;
+        }
+
+        function handleMapNodeClick(stageNum) {
+            if (!isStageUnlocked(stageNum)) {
+                playErrorSound();
+                showToast(`Lokasi terkunci! Selesaikan seluruh level pada Stage ${stageNum - 1} terlebih dahulu.`);
+                return;
+            }
+            playClickSound();
+            openStageHub(stageNum);
+        }
+
+        function renderMapGrid() {
+            renderVillageMap();
+
+            const container = document.getElementById('stageGridContainer');
+            let html = '';
+
+            for (let s = 1; s <= 8; s++) {
+                const st = STAGES_DATA[s];
+                const ts = THEME_STYLES[st.themeColor];
+                const unlocked = isStageUnlocked(s);
+                const l1Done = gameState.completedLevels[`${s}-1`];
+                const l2Done = gameState.completedLevels[`${s}-2`];
+                const l3Done = gameState.completedLevels[`${s}-3`];
+                const doneCount = [l1Done, l2Done, l3Done].filter(Boolean).length;
+
+                const statusBadge = !unlocked
+                    ? `<span class="text-slate-400 text-xs font-bold"><i class="fa-solid fa-lock mr-1"></i> Terkunci</span>`
+                    : (doneCount === 3
+                        ? `<span class="text-amber-400 text-xs font-bold"><i class="fa-solid fa-crown mr-1"></i> Tuntas (3/3)</span>`
+                        : `<span class="text-emerald-400 text-xs font-bold"><i class="fa-solid fa-unlock mr-1"></i> Terbuka (${doneCount}/3)</span>`);
+
+                const cardStyle = unlocked
+                    ? `bg-slate-900/90 hover:bg-slate-800/80 border-2 ${ts.cardBorder} cursor-pointer transform hover:-translate-y-1`
+                    : `bg-slate-900/50 border-2 border-slate-800 opacity-65 cursor-not-allowed`;
+
+                const actionFooter = unlocked
+                    ? `<span class="${ts.footerBtn} px-3 py-1 rounded-lg transition">Selidiki <i class="fa-solid fa-arrow-right ml-1"></i></span>`
+                    : `<span class="bg-slate-800 text-slate-400 px-3 py-1 rounded-lg"><i class="fa-solid fa-lock mr-1"></i> Selesaikan Stage ${s - 1}</span>`;
+
+                html += `
+                    <div onclick="handleMapNodeClick(${s})" class="group ${cardStyle} rounded-2xl p-5 transition shadow-xl flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="${unlocked ? ts.badge : 'bg-slate-950 text-slate-300 border-slate-800'} text-xs px-2.5 py-1 rounded-full font-semibold border">Stage ${s}</span>
+                                ${statusBadge}
+                            </div>
+                            <div class="flex items-center space-x-3 mb-3">
+                                <div class="w-14 h-14 rounded-2xl overflow-hidden border ${unlocked ? ts.avatarBorder : 'border-slate-500/50'} shrink-0 shadow-lg ${unlocked ? 'group-hover:scale-105' : 'grayscale'} transition">
+                                    ${CHARACTER_ART[s]}
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-base sm:text-lg text-slate-100 ${unlocked ? ts.titleHover : ''} transition">${st.shortTitle}</h3>
+                                    <p class="text-xs text-slate-400">${st.location}</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-300 line-clamp-2 mb-4 leading-relaxed">${st.summary}</p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-800 flex justify-between items-center text-xs ${unlocked ? ts.footerText : 'text-slate-400'} font-semibold">
+                            <span>3 Level Misteri</span>
+                            ${actionFooter}
+                        </div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+
+            // Render Stage 9: Final Misteri Card (2 Levels)
+            const finalSt = STAGES_DATA[9];
+            const finalUnlocked = isStageUnlocked(9);
+            const f1Done = gameState.completedLevels['9-1'];
+            const f2Done = gameState.completedLevels['9-2'];
+            const fCount = [f1Done, f2Done].filter(Boolean).length;
+            const finalContainer = document.getElementById('finalStageContainer');
+
+            const finalCardStyle = finalUnlocked
+                ? `bg-gradient-to-r from-amber-950/60 via-purple-950/70 to-slate-900 hover:from-amber-900/60 hover:to-slate-800 border-2 border-amber-500/60 hover:border-amber-400 cursor-pointer transform hover:-translate-y-1`
+                : `bg-slate-900/60 border-2 border-slate-800 opacity-70 cursor-not-allowed`;
+
+            finalContainer.innerHTML = `
+                <div onclick="handleMapNodeClick(9)" class="group ${finalCardStyle} rounded-2xl p-5 sm:p-6 transition shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 ${finalUnlocked ? 'border-amber-500/60' : 'border-slate-500/60'} shrink-0 shadow-lg ${finalUnlocked ? 'group-hover:scale-105' : 'grayscale'} transition">
+                            ${CHARACTER_ART[9]}
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="${finalUnlocked ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400'} text-xs px-3 py-0.5 rounded-full font-extrabold uppercase tracking-wider">Stage Tambahan • Final Misteri</span>
+                                ${!finalUnlocked
+                                    ? `<span class="text-slate-400 text-xs font-semibold"><i class="fa-solid fa-lock mr-1"></i> Terkunci (Tuntaskan Stage 1–8)</span>`
+                                    : (fCount === 2 
+                                        ? `<span class="text-emerald-400 text-xs font-bold"><i class="fa-solid fa-circle-check"></i> Tuntas (2/2 Level Puncak)!</span>` 
+                                        : `<span class="text-amber-300 text-xs font-semibold"><i class="fa-solid fa-sparkles"></i> 2 Level Misteri Puncak (${fCount}/2)</span>`)
+                                }
+                            </div>
+                            <h3 class="text-xl sm:text-2xl font-bold ${finalUnlocked ? 'text-amber-200 group-hover:text-white' : 'text-slate-400'} transition">${finalSt.title}</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">${finalSt.summary}</p>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-auto text-center shrink-0">
+                        ${finalUnlocked
+                            ? `<span class="inline-block w-full md:w-auto bg-amber-500 group-hover:bg-amber-400 text-slate-950 font-bold text-sm px-6 py-3 rounded-xl shadow-lg transition">Buka Final Misteri <i class="fa-solid fa-key ml-1"></i></span>`
+                            : `<span class="inline-block w-full md:w-auto bg-slate-800 text-slate-400 font-bold text-sm px-6 py-3 rounded-xl border border-slate-700"><i class="fa-solid fa-lock mr-1"></i> Terkunci</span>`
+                        }
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateUI() {
+            document.getElementById('playerStars').innerText = gameState.stars;
+            document.getElementById('evidenceCount').innerText = gameState.evidenceBook.length;
+            document.getElementById('statTotalStars').innerText = gameState.stars;
+            
+            let completedCount = Object.values(gameState.completedLevels).filter(Boolean).length;
+            document.getElementById('statCompletedLevels').innerText = `${completedCount} / 26`;
+            document.getElementById('statEvidenceCount').innerText = `${gameState.evidenceBook.length} / 26`;
+
+            // Update progress bar di peta utama
+            const mapProgressText = document.getElementById('mapProgressText');
+            const mapProgressBar = document.getElementById('mapProgressBar');
+            if (mapProgressText && mapProgressBar) {
+                mapProgressText.innerText = `${completedCount} / 26`;
+                const pct = Math.round((completedCount / 26) * 100);
+                mapProgressBar.style.width = `${pct}%`;
+            }
+
+            renderMapGrid();
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(el => {
+                el.classList.add('hidden');
+            });
+            const target = document.getElementById(screenId);
+            target.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openStageHub(stageNum) {
+            if (!isStageUnlocked(stageNum)) {
+                playErrorSound();
+                showToast(`Stage ${stageNum} masih terkunci! Selesaikan seluruh level di Stage ${stageNum - 1} terlebih dahulu.`);
+                return;
+            }
+            gameState.currentStage = stageNum;
+            const st = STAGES_DATA[stageNum];
+            const ts = THEME_STYLES[st.themeColor];
+            const isFinal = Boolean(st.isFinal);
+
+            document.getElementById('stageHubHeader').innerHTML = `
+                <div class="flex items-center space-x-3">
+                    <button onclick="playClickSound(); showScreen('mapScreen')" class="bg-slate-800 hover:bg-slate-700 p-2.5 rounded-xl text-slate-300 transition">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div>
+                        <span class="text-xs ${ts.hubLabel} font-semibold uppercase tracking-wider">${isFinal ? 'Stage 9 • Final Misteri' : 'Stage ' + stageNum}</span>
+                        <h2 class="text-lg sm:text-2xl font-bold text-slate-100">${st.title}</h2>
+                    </div>
+                </div>
+                <div class="hidden sm:flex items-center space-x-2 text-xs text-slate-400 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">
+                    <i class="fa-solid fa-location-dot ${ts.hubIcon}"></i>
+                    <span>${st.location}</span>
+                </div>
+            `;
+
+            document.getElementById('stageHubBriefing').innerHTML = `
+                <div class="flex flex-col md:flex-row gap-6 items-center">
+                    <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border-2 ${ts.avatarBorder} shrink-0 shadow-2xl">
+                        ${CHARACTER_ART[stageNum]}
+                    </div>
+                    <div class="space-y-3">
+                        <h3 class="text-base sm:text-lg font-bold ${ts.hubHeading}"><i class="fa-solid fa-file-signature mr-1"></i> Berkas Laporan Misteri</h3>
+                        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">${st.story}</p>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            ${st.tags.map(t => `<span class="bg-slate-800 text-slate-300 text-xs px-3 py-1 rounded-full border border-slate-700">${t}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const levelHeading = document.getElementById('stageHubLevelHeading');
+            const levelsGrid = document.getElementById('stageHubLevels');
+
+            if (isFinal) {
+                levelHeading.innerHTML = `<i class="fa-solid fa-crown text-amber-400 mr-2"></i> Pilih Segel Final Misteri (2 Level Puncak - Selesaikan Berurutan)`;
+                levelsGrid.className = "grid grid-cols-1 md:grid-cols-2 gap-4";
+                let finalHtml = '';
+                for (let lvl = 1; lvl <= 2; lvl++) {
+                    const lvData = st.levels[lvl];
+                    const isDone = gameState.completedLevels[`9-${lvl}`];
+                    const lvlUnlocked = isLevelUnlocked(9, lvl);
+
+                    const cardClasses = lvlUnlocked
+                        ? `bg-gradient-to-br from-slate-900 to-amber-950/30 hover:to-amber-950/50 border-2 border-amber-500/60 hover:border-amber-400 cursor-pointer`
+                        : `bg-slate-900/50 border-2 border-slate-800 opacity-65 cursor-not-allowed`;
+
+                    finalHtml += `
+                        <div onclick="handleLevelClick(9, ${lvl})" class="${cardClasses} rounded-2xl p-6 transition shadow-xl flex flex-col justify-between gap-4">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="${lvlUnlocked ? 'bg-amber-950 text-amber-300 border-amber-700' : 'bg-slate-800 text-slate-400 border-slate-700'} text-xs px-3 py-1 rounded-full font-bold border">${lvData.grade}</span>
+                                    ${isDone 
+                                        ? `<span class="text-emerald-400 text-xs font-bold"><i class="fa-solid fa-circle-check"></i> Selesai (3 <i class="fa-solid fa-star text-amber-400"></i>)</span>` 
+                                        : (lvlUnlocked 
+                                            ? `<span class="text-amber-400 text-xs font-semibold"><i class="fa-solid fa-lock-open"></i> Siap Dipecahkan</span>`
+                                            : `<span class="text-slate-500 text-xs font-semibold"><i class="fa-solid fa-lock"></i> Terkunci</span>`)
+                                    }
+                                </div>
+                                <h4 class="font-bold text-lg text-slate-100">${lvData.title}</h4>
+                                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${lvData.mysteryIntro}</p>
+                            </div>
+                            ${lvlUnlocked
+                                ? `<div class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold py-3 px-6 rounded-xl text-center shadow-lg transition">Mulai Final Level ${lvl} <i class="fa-solid fa-magnifying-glass ml-1"></i></div>`
+                                : `<div class="w-full bg-slate-800 text-slate-400 text-xs sm:text-sm font-bold py-3 px-6 rounded-xl text-center border border-slate-700"><i class="fa-solid fa-lock mr-1"></i> Selesaikan Final Level ${lvl - 1} Dulu</div>`
+                            }
+                        </div>
+                    `;
+                }
+                levelsGrid.innerHTML = finalHtml;
+            } else {
+                levelHeading.innerHTML = `<i class="fa-solid fa-footprints text-purple-400 mr-2"></i> Pilih Jejak Penyelidikan (Selesaikan dari Level 1)`;
+                levelsGrid.className = "grid grid-cols-1 md:grid-cols-3 gap-4";
+                const levelColors = { 1: "emerald", 2: "purple", 3: "amber" };
+                let levelsHtml = '';
+                for (let lvl = 1; lvl <= 3; lvl++) {
+                    const lvData = st.levels[lvl];
+                    const isDone = gameState.completedLevels[`${stageNum}-${lvl}`];
+                    const lvlUnlocked = isLevelUnlocked(stageNum, lvl);
+                    const lts = THEME_STYLES[levelColors[lvl]];
+
+                    const cardClasses = lvlUnlocked
+                        ? `bg-slate-900 hover:bg-slate-800/70 border ${lts.levelCardBorder} cursor-pointer`
+                        : `bg-slate-900/50 border border-slate-800 opacity-65 cursor-not-allowed`;
+
+                    levelsHtml += `
+                        <div onclick="handleLevelClick(${stageNum}, ${lvl})" class="${cardClasses} rounded-2xl p-5 transition shadow-lg flex flex-col justify-between">
+                            <div>
+                                <div class="flex justify-between items-center mb-3 gap-2">
+                                    <span class="${lvlUnlocked ? lts.badge : 'bg-slate-950 text-slate-400 border-slate-800'} text-xs px-2.5 py-1 rounded-full font-bold border">Level ${lvl} (${lvData.grade})</span>
+                                    ${isDone 
+                                        ? `<span class="text-emerald-400 text-xs font-bold shrink-0"><i class="fa-solid fa-circle-check"></i> Selesai (3 <i class="fa-solid fa-star text-amber-400"></i>)</span>` 
+                                        : (lvlUnlocked 
+                                            ? `<span class="${lts.levelOpenText} text-xs font-semibold shrink-0"><i class="fa-solid fa-lock-open"></i> Terbuka</span>`
+                                            : `<span class="text-slate-500 text-xs shrink-0"><i class="fa-solid fa-lock"></i> Terkunci</span>`)
+                                    }
+                                </div>
+                                <h4 class="font-bold text-base text-slate-100 mb-2">${lvData.title}</h4>
+                                <p class="text-xs text-slate-400 line-clamp-3 mb-4 leading-relaxed">${lvData.mysteryIntro}</p>
+                            </div>
+                            ${lvlUnlocked
+                                ? `<div class="${lts.levelBtn} text-xs font-semibold py-2.5 px-3 rounded-xl text-center border transition">Mulai Investigasi <i class="fa-solid fa-magnifying-glass ml-1"></i></div>`
+                                : `<div class="bg-slate-800 text-slate-400 text-xs font-semibold py-2.5 px-3 rounded-xl text-center border border-slate-700"><i class="fa-solid fa-lock mr-1"></i> Selesaikan Level ${lvl - 1} Dulu</div>`
+                            }
+                        </div>
+                    `;
+                }
+                levelsGrid.innerHTML = levelsHtml;
+            }
+            showScreen('stageHubScreen');
+        }
+
+        function handleLevelClick(stageNum, levelNum) {
+            if (!isLevelUnlocked(stageNum, levelNum)) {
+                playErrorSound();
+                showToast(`Level ${levelNum} masih terkunci! Selesaikan Level ${levelNum - 1} terlebih dahulu.`);
+                return;
+            }
+            playClickSound();
+            startLevel(stageNum, levelNum);
+        }
+
+        function toggleTeacherMode() {
+            showScreen('teacherScreen');
+        }
+
+        function openEvidenceModal() {
+            const container = document.getElementById('evidenceListContainer');
+            if (gameState.evidenceBook.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 space-y-2">
+                        <i class="fa-solid fa-folder-open text-3xl text-slate-600"></i>
+                        <p class="text-slate-400 text-sm">Belum ada bukti yang dikumpulkan. Selesaikan level investigasi untuk membuka kartu bukti!</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = gameState.evidenceBook.map(item => `
+                    <div class="bg-slate-950 border border-purple-900/60 p-4 rounded-xl space-y-1.5">
+                        <div class="flex items-center justify-between text-purple-300 font-bold text-sm gap-2">
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-file-shield text-amber-400 shrink-0"></i>
+                                <span>${item.title}</span>
+                            </div>
+                            <span class="text-[10px] bg-purple-950 px-2.5 py-0.5 rounded text-purple-400 border border-purple-800 shrink-0">${item.stage === 9 ? 'Final Misteri' : 'Stage ' + item.stage + ' - Lvl ' + item.level}</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">${item.desc}</p>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('evidenceModal').classList.remove('hidden');
+        }
+
+        function closeEvidenceModal() {
+            playClickSound();
+            document.getElementById('evidenceModal').classList.add('hidden');
+        }
+
+        // --- LEVEL START & RENDER ---
+        function startLevel(stage, level) {
+            if (!isLevelUnlocked(stage, level)) {
+                playErrorSound();
+                showToast(`Level ${level} belum terbuka! Selesaikan level sebelumnya terlebih dahulu.`);
+                return;
+            }
+            gameState.currentStage = stage;
+            gameState.currentLevel = level;
+            showScreen('gameplayScreen');
+
+            const st = STAGES_DATA[stage];
+            const ts = THEME_STYLES[st.themeColor];
+            const lvData = st.levels[level];
+
+            document.getElementById('backToHubBtn').onclick = () => {
+                playClickSound();
+                openStageHub(stage);
+            };
+            document.getElementById('levelIndicator').innerText = stage === 9 
+                ? `FINAL MISTERI (${lvData.grade}): ${lvData.title}` 
+                : `Stage ${stage} | Level ${level} (${lvData.grade}): ${lvData.title}`;
+
+            const container = document.getElementById('challengeContainer');
+            const optionsHtml = lvData.options.map(opt => `
+                <label class="flex items-start space-x-3 bg-slate-950/90 hover:bg-purple-950/40 p-4 rounded-xl border border-slate-800 hover:border-purple-500/60 cursor-pointer transition group">
+                    <input type="radio" name="detectiveAnswer" value="${opt.id}" onchange="playClickSound()" class="mt-1 accent-purple-500 w-4 h-4 shrink-0">
+                    <span class="text-xs sm:text-sm text-slate-200 group-hover:text-white leading-relaxed">
+                        <strong class="text-purple-400 mr-1">${opt.id}.</strong> ${opt.text}
+                    </span>
+                </label>
+            `).join('');
+
+            const reasonHtml = lvData.requireReason ? `
+                <div class="space-y-1.5 pt-2">
+                    <label for="reasonInput" class="text-xs font-semibold text-amber-300 flex items-center">
+                        <i class="fa-solid fa-pen-nib mr-1.5"></i> Catatan Analisis Detektif (Wajib Diisi):
+                    </label>
+                    <textarea id="reasonInput" rows="2" placeholder="${lvData.reasonPlaceholder || 'Tuliskan alasan deduksimu berdasarkan bukti di atas...'}" class="w-full bg-slate-950 border border-slate-700 focus:border-purple-500 rounded-xl p-3 text-xs sm:text-sm text-slate-200 focus:outline-none transition"></textarea>
+                </div>
+            ` : '';
+
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <!-- Mystery Atmosphere Header with Character Illustration -->
+                    <div class="bg-gradient-to-r from-purple-950/70 via-slate-950 to-slate-900 border border-purple-500/40 p-5 rounded-2xl relative overflow-hidden flex flex-col sm:flex-row items-center sm:items-start gap-4">
+                        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 ${ts.avatarBorder} shrink-0 shadow-xl">
+                            ${CHARACTER_ART[stage]}
+                        </div>
+                        <div class="flex-1 text-center sm:text-left">
+                            <div class="flex items-center justify-center sm:justify-start space-x-2 text-xs text-purple-300 font-bold uppercase tracking-wider mb-1.5">
+                                <i class="fa-solid fa-skull-crossbones text-amber-400 animate-pulse"></i>
+                                <span>Teka-Teki Misteri • ${st.location}</span>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-100 mb-2">${lvData.title}</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed italic border-l-2 border-purple-500 pl-3 text-left">
+                                "${lvData.mysteryIntro}"
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Clues / Evidence Dossier -->
+                    <div class="bg-slate-950/90 border border-amber-500/30 rounded-2xl p-4 sm:p-5 space-y-3 shadow-inner">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="text-xs sm:text-sm font-bold text-amber-400 uppercase tracking-wider flex items-center">
+                                <i class="fa-solid fa-magnifying-glass-chart mr-2"></i> Petunjuk & Kode Teka-Teki di TKP:
+                            </h4>
+                            <span class="text-[11px] bg-amber-950/80 text-amber-300 px-2.5 py-0.5 rounded-full border border-amber-800">Amati Baik-Baik!</span>
+                        </div>
+                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-200">
+                            ${lvData.clues.map((c, idx) => `
+                                <li class="flex items-start space-x-2.5 bg-slate-900/80 p-3 rounded-xl border border-slate-800/80">
+                                    <span class="bg-purple-900/80 text-purple-200 font-bold text-xs w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5">#${idx + 1}</span>
+                                    <span class="leading-relaxed">${c}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+
+                    <!-- Main Riddle Question -->
+                    <div class="bg-slate-900 border border-purple-500/30 rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div class="flex items-start space-x-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-purple-950 border border-purple-500/40 text-purple-300 flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-question"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] uppercase tracking-wider text-purple-400 font-bold">Pertanyaan Pemecah Teka-Teki</span>
+                                <p class="text-sm sm:text-base font-semibold text-slate-100 leading-relaxed mt-0.5">${lvData.question}</p>
+                            </div>
+                        </div>
+
+                        <!-- Choices -->
+                        <div class="space-y-2.5 pt-1">
+                            ${optionsHtml}
+                        </div>
+
+                        ${reasonHtml}
+
+                        <!-- Hint & Feedback Box -->
+                        <div id="feedbackBox" class="hidden"></div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                            <button type="button" onclick="revealDetectiveHint(${stage}, ${level})" class="sm:w-auto bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 px-4 py-3 rounded-xl text-xs font-semibold transition flex items-center justify-center">
+                                <i class="fa-solid fa-lightbulb mr-1.5"></i> Buka Petunjuk Bisikan
+                            </button>
+                            <button type="button" onclick="checkAnswer(${stage}, ${level})" class="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold py-3 px-6 rounded-xl text-sm shadow-lg transition flex items-center justify-center">
+                                <i class="fa-solid fa-key mr-2"></i> Pecahkan Misteri Ini!
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Render Math formulas inside challenge container
+            if (window.renderMathInElement) {
+                renderMathInElement(container, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ]
+                });
+            }
+        }
+
+        function revealDetectiveHint(stage, level) {
+            playHintSound();
+            const lvData = STAGES_DATA[stage].levels[level];
+            const feedbackBox = document.getElementById('feedbackBox');
+            feedbackBox.className = "p-3.5 rounded-xl text-xs bg-amber-950/80 text-amber-200 border border-amber-600/60 leading-relaxed";
+            feedbackBox.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-amber-400 mr-1.5"></i> <strong>Bisikan Petunjuk:</strong> ${lvData.hint}`;
+            feedbackBox.classList.remove('hidden');
+
+            if (window.renderMathInElement) {
+                renderMathInElement(feedbackBox, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ]
+                });
+            }
+        }
+
+        function checkAnswer(stage, level) {
+            const lvData = STAGES_DATA[stage].levels[level];
+            const selected = document.querySelector('input[name="detectiveAnswer"]:checked');
+            const feedbackBox = document.getElementById('feedbackBox');
+
+            if (!selected) {
+                playErrorSound();
+                showToast("Pilih salah satu jawaban detektif terlebih dahulu!");
+                return;
+            }
+
+            if (lvData.requireReason) {
+                const reasonVal = document.getElementById('reasonInput').value.trim();
+                if (reasonVal.length < 5) {
+                    playErrorSound();
+                    showToast("Tuliskan alasan deduksimu pada kotak Catatan Analisis Detektif terlebih dahulu!");
+                    return;
+                }
+            }
+
+            if (selected.value === lvData.correct) {
+                playSuccessSound();
+                const key = `${stage}-${level}`;
+                const alreadyCompleted = gameState.completedLevels[key];
+
+                if (!alreadyCompleted) {
+                    gameState.completedLevels[key] = true;
+                    gameState.stars += 3;
+                }
+
+                if (!gameState.evidenceBook.some(e => e.title === lvData.evidenceTitle)) {
+                    gameState.evidenceBook.push({
+                        stage: stage,
+                        level: level,
+                        title: lvData.evidenceTitle,
+                        desc: lvData.evidenceDesc
+                    });
+                }
+
+                saveState();
+
+                // Kustomisasi tampilan kemenangan jika menamatkan Final Misteri (Stage 9 Level 2)
+                const badgeIcon = document.getElementById('successBadgeIcon');
+                const successTitle = document.getElementById('successTitle');
+                if (stage === 9 && level === 2) {
+                    badgeIcon.className = "w-20 h-20 bg-amber-950 border-2 border-amber-400 text-amber-300 rounded-full flex items-center justify-center text-3xl mx-auto shadow-2xl animate-bounce";
+                    badgeIcon.innerHTML = `<i class="fa-solid fa-crown"></i>`;
+                    successTitle.className = "text-2xl sm:text-3xl font-bold text-amber-300";
+                    successTitle.innerText = "Selamat! Detektif Agung Kampung Bayangan!";
+                } else {
+                    badgeIcon.className = "w-20 h-20 bg-emerald-950 border-2 border-emerald-500 text-emerald-400 rounded-full flex items-center justify-center text-3xl mx-auto shadow-2xl animate-bounce";
+                    badgeIcon.innerHTML = `<i class="fa-solid fa-award"></i>`;
+                    successTitle.className = "text-2xl sm:text-3xl font-bold text-emerald-300";
+                    successTitle.innerText = "Misteri Terpecahkan!";
+                }
+
+                document.getElementById('earnedStars').innerHTML = alreadyCompleted 
+                    ? `<span class="text-slate-400 text-sm">Sudah Diklaim (3 Bintang)</span>` 
+                    : `<i class="fa-solid fa-star"></i> +3 Bintang`;
+                document.getElementById('earnedEvidenceName').innerText = lvData.evidenceTitle;
+                document.getElementById('successMessage').innerText = lvData.evidenceDesc;
+
+                document.getElementById('successBackHubBtn').onclick = () => {
+                    playClickSound();
+                    openStageHub(stage);
+                };
+
+                const nextBtn = document.getElementById('nextLevelBtn');
+                if (stage === 9 && level === 1) {
+                    nextBtn.innerHTML = `Lanjut ke Final Level 2 <i class="fa-solid fa-arrow-right ml-1"></i>`;
+                    nextBtn.onclick = () => { playClickSound(); startLevel(9, 2); };
+                } else if (stage === 9 && level === 2) {
+                    nextBtn.innerHTML = `Tamat! Kembali ke Peta <i class="fa-solid fa-trophy ml-1"></i>`;
+                    nextBtn.onclick = () => { playClickSound(); showScreen('mapScreen'); };
+                } else if (level < 3) {
+                    nextBtn.innerHTML = `Lanjut ke Level ${level + 1} <i class="fa-solid fa-arrow-right ml-1"></i>`;
+                    nextBtn.onclick = () => { playClickSound(); startLevel(stage, level + 1); };
+                } else if (stage < 8) {
+                    nextBtn.innerHTML = `Lanjut ke Stage ${stage + 1} <i class="fa-solid fa-arrow-right ml-1"></i>`;
+                    nextBtn.onclick = () => { playClickSound(); openStageHub(stage + 1); };
+                } else {
+                    nextBtn.innerHTML = `Menuju Final Misteri! <i class="fa-solid fa-crown ml-1"></i>`;
+                    nextBtn.onclick = () => { playClickSound(); openStageHub(9); };
+                }
+
+                showScreen('successScreen');
+            } else {
+                playErrorSound();
+                feedbackBox.className = "p-3.5 rounded-xl text-xs bg-red-950/90 text-red-200 border border-red-700 leading-relaxed";
+                feedbackBox.innerHTML = `<i class='fa-solid fa-ghost text-red-400 mr-1'></i> <strong>Petunjuk Detektif:</strong> ${lvData.hint}`;
+                feedbackBox.classList.remove('hidden');
+
+                if (window.renderMathInElement) {
+                    renderMathInElement(feedbackBox, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false }
+                        ]
+                    });
+                }
+            }
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.onload = function () {
+            updateUI();
+        };
+    </script>
+</body>
+</html>
+
+```
